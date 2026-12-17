@@ -99,6 +99,11 @@
         }
     </script>
 
+    {{-- Chatbot pendaftaran: hanya tampil untuk pasien --}}
+    @if(auth()->user()?->role === 'pasien')
+        @include('components.partials.chatbot')
+    @endif
+
     @stack('scripts')
 
 </body>

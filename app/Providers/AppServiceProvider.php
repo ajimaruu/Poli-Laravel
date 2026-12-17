@@ -13,7 +13,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        # Satu LlmClient per request/perintah, supaya jumlah panggilan LLM
+        # (extractor + penyusun jawaban) terhitung bersama.
+        $this->app->singleton(\App\Services\Llm\LlmClient::class);
     }
 
     /**

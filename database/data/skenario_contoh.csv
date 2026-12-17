@@ -1,0 +1,17 @@
+kode,pertanyaan,jenis_constraint,tingkat,tanggal_acuan,poli,dokter,hari,jam_dari,jam_sampai,penulis
+S001,Poli gigi hari Kamis ada dokter?,poli_hari,mudah,2026-12-17,Poli Gigi,,Kamis,,,tim
+S002,Saya mau periksa ke poli gigi hari Kamis sore. Dokter siapa yang ada?,poli_hari_jam,sedang,2026-12-17,Poli Gigi,,Kamis,15:00,18:00,tim
+S003,Dokter anak yang praktik Sabtu pagi siapa ya?,poli_hari_jam,sedang,2026-12-17,Poli Anak,,Sabtu,07:00,11:00,tim
+S004,Mau daftar ke dr. Rudi besok jam 2 siang,dokter_jam,sedang,2026-12-14,,Rudi Hartono,Selasa,14:00,14:00,tim
+S005,Poli umum hari ini masih bisa daftar?,kuota,mudah,2026-12-14,Poli Umum,,Senin,,,tim
+S006,Ada poli mata?,poli_tidak_ada,mudah,2026-12-17,mata,,,,,tim
+S007,Jadwal terdekat poli penyakit dalam setelah jam 5 sore,kombinasi,sulit,2026-12-17,Poli Penyakit Dalam,,,17:00,23:59,tim
+S008,poli tht jumat siang msh ada kuota ga,kuota,sulit,2026-12-17,Poli THT,,Jumat,11:00,15:00,tim
+S009,drg sari praktik hari rabu?,dokter_jam,mudah,2026-12-17,,Sari Lestari,Rabu,,,tim
+S010,Poli umum hari Selasa sore ada dokter?,poli_hari_jam,mudah,2026-12-17,Poli Umum,,Selasa,15:00,18:00,tim
+S011,kandungan hari rabu malam bisa daftar?,kuota,sedang,2026-12-17,Poli Kandungan,,Rabu,18:00,22:00,tim
+S012,Ada poli kulit nggak min?,poli_tidak_ada,mudah,2026-12-17,kulit,,,,,tim
+S013,Dr Andi praktik sabtu?,dokter_jam,sedang,2026-12-17,,Andi Wijaya,Sabtu,,,tim
+S014,poli anak jumat pagi ada?,poli_hari,mudah,2026-12-17,Poli Anak,,Jumat,07:00,11:00,tim
+S015,Senin siang poli gigi ada dokter?,poli_hari_jam,sedang,2026-12-17,Poli Gigi,,Senin,11:00,15:00,tim
+S016,poli umum sabtu jam 9 bisa?,poli_hari_jam,sulit,2026-12-17,Poli Umum,,Sabtu,09:00,09:00,tim

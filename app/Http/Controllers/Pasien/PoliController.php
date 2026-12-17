@@ -8,10 +8,9 @@ use App\Models\DaftarPoli;
 use App\Models\JadwalPeriksa;
 use App\Models\Poli;
 use App\Models\User;
-use App\Services\AntrianService;
+use App\Services\PendaftaranService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class PoliController extends Controller
 {
@@ -42,7 +41,7 @@ class PoliController extends Controller
         ]);
     }
 
-    public function submit(Request $request, AntrianService $antrian)
+    public function submit(Request $request, PendaftaranService $pendaftaran)
     {
         # id_pasien TIDAK lagi diambil dari form (hidden input bisa diubah lewat Inspect Element).
         # Pasien selalu diambil dari user yang sedang login.
@@ -54,40 +53,15 @@ class PoliController extends Controller
             'keluhan.required' => 'Keluhan wajib diisi.',
         ]);
 
-        $idPasien = Auth::id();
+        # Aturan pendaftaran (antrian aktif, jadwal aktif, kuota) ada di PendaftaranService,
+        # supaya form ini dan chatbot memakai aturan yang sama.
+        $hasil = $pendaftaran->daftar(Auth::id(), (int) $request->id_jadwal, $request->keluhan, wajibAktif: false);
 
-        # DB::transaction = semua langkah di dalamnya dianggap satu paket.
-        # lockForUpdate() mengunci baris yang dibaca sampai transaksi selesai, sehingga
-        # 2 request bersamaan tidak bisa sama-sama lolos pengecekan / mendapat nomor yang sama.
-        $hasil = DB::transaction(function () use ($request, $idPasien, $antrian) {
-
-            # KETENTUAN: pasien tidak boleh daftar ke 2 poli sekaligus,
-            # dan hanya boleh daftar lagi setelah pemeriksaan sebelumnya selesai.
-            # "Selesai" = pendaftaran sebelumnya sudah punya data periksa.
-            $masihAktif = DaftarPoli::aktif()
-                ->where('id_pasien', $idPasien)
-                ->lockForUpdate()
-                ->exists();
-
-            if ($masihAktif) {
-                return null; # ditolak
-            }
-
-            # Kunci baris jadwal supaya nomor antrian tidak dobel
-            JadwalPeriksa::whereKey($request->id_jadwal)->lockForUpdate()->first();
-
-            return DaftarPoli::create([
-                'id_pasien' => $idPasien,
-                'id_jadwal' => $request->id_jadwal,
-                'keluhan' => $request->keluhan,
-                'no_antrian' => $antrian->nomorBerikutnya((int) $request->id_jadwal),
-            ]);
-        });
-
-        if (! $hasil) {
+        if (is_string($hasil)) {
             return redirect()
                 ->back()
-                ->with('message', 'Anda masih memiliki antrian aktif. Silakan selesaikan pemeriksaan terlebih dahulu.')
+                ->withInput()
+                ->with('message', $hasil)
                 ->with('type', 'error');
         }
 

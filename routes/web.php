@@ -10,6 +10,7 @@ use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
 use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\Pasien\ChatbotController;
 use App\Http\Controllers\Pasien\DashboardController as PasienDashboardController;
 use App\Http\Controllers\Pasien\PembayaranController;
 use App\Http\Controllers\Pasien\PoliController as PasienPoliController;
@@ -124,4 +125,9 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () 
     # FITUR: Upload Bukti Pembayaran
     Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pasien.pembayaran.index');
     Route::post('/pembayaran/{periksa}/upload', [PembayaranController::class, 'upload'])->name('pasien.pembayaran.upload');
+
+    # FITUR: Chatbot Pendaftaran (widget di semua halaman pasien)
+    # throttle: batasi 20 pesan per menit per pasien supaya kuota API LLM tidak habis
+    Route::post('/chatbot/pesan', [ChatbotController::class, 'pesan'])->middleware('throttle:20,1')->name('pasien.chatbot.pesan');
+    Route::post('/chatbot/daftar', [ChatbotController::class, 'daftar'])->name('pasien.chatbot.daftar');
 });

@@ -21,8 +21,12 @@ return [
 
         'timeout' => (int) env('CHATBOT_LLM_TIMEOUT', 120),
 
+        // Timeout untuk widget di web. Harus di bawah batas waktu eksekusi PHP (biasanya 60 detik).
+        'timeout_web' => (int) env('CHATBOT_LLM_TIMEOUT_WEB', 45),
+
         // Berapa kali mencoba ulang saat kena rate limit (HTTP 429) atau error server (5xx)
         'max_retry' => (int) env('CHATBOT_LLM_MAX_RETRY', 5),
+        'max_retry_web' => (int) env('CHATBOT_LLM_MAX_RETRY_WEB', 1),
     ],
 
     // Sistem default di widget: 'B' (dengan validasi) atau 'A' (baseline)

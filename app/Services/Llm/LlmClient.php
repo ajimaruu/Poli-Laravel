@@ -54,7 +54,12 @@ class LlmClient
         }
 
         $url = rtrim((string) config('chatbot.llm.base_url'), '/').'/chat/completions';
-        $maksRetry = (int) config('chatbot.llm.max_retry');
+        // Di web (widget) pasien sedang menunggu: retry dibatasi dan timeout dipendekkan,
+        // supaya tidak melewati batas waktu eksekusi PHP. Perintah artisan (evaluasi)
+        // boleh menunggu lebih lama untuk melewati rate limit.
+        $diWeb = ! app()->runningInConsole();
+        $maksRetry = (int) config($diWeb ? 'chatbot.llm.max_retry_web' : 'chatbot.llm.max_retry');
+        $timeout = (int) config($diWeb ? 'chatbot.llm.timeout_web' : 'chatbot.llm.timeout');
 
         for ($percobaan = 0; ; $percobaan++) {
             $this->jumlahPanggilan++;
@@ -62,11 +67,12 @@ class LlmClient
             try {
                 $res = Http::withToken((string) config('chatbot.llm.api_key'))
                     ->acceptJson()
-                    ->timeout((int) config('chatbot.llm.timeout'))
+                    ->connectTimeout(5)
+                    ->timeout($timeout)
                     ->post($url, $body);
             } catch (ConnectionException $e) {
-                if ($percobaan >= $maksRetry) {
-                    throw new RuntimeException('Tidak bisa terhubung ke LLM: '.$e->getMessage(), 0, $e);
+                if ($percobaan >= $maksRetry || $diWeb) {
+                    throw new RuntimeException("Tidak bisa terhubung ke LLM di {$url}. Pastikan Ollama berjalan atau CHATBOT_LLM_BASE_URL benar. Detail: ".$e->getMessage(), 0, $e);
                 }
                 $this->tunggu($percobaan, null);
 

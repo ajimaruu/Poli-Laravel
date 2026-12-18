@@ -225,4 +225,19 @@ class ChatbotTest extends TestCase
         $this->actingAs($pasien)->get(route('pasien.dashboard'))->assertOk()->assertSee('chatbot-panel', false);
         $this->actingAs($dokter)->get(route('profile.edit'))->assertOk()->assertDontSee('chatbot-panel', false);
     }
+
+    public function test_llm_tidak_bisa_dihubungi_memberi_pesan_yang_jelas(): void
+    {
+        config(['app.debug' => true]);
+        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('Connection refused'));
+        $pasien = User::create(['nama' => 'Uji', 'email' => 'uji3@test', 'password' => 'rahasia', 'role' => 'pasien']);
+
+        foreach (['A', 'B'] as $sistem) {
+            $this->actingAs($pasien)
+                ->postJson(route('pasien.chatbot.pesan'), ['pesan' => 'halo', 'sistem' => $sistem])
+                ->assertOk()
+                ->assertJsonPath('sistem', $sistem)
+                ->assertJson(fn ($json) => $json->where('error', fn ($e) => str_contains($e, 'Tidak bisa terhubung ke LLM'))->etc());
+        }
+    }
 }

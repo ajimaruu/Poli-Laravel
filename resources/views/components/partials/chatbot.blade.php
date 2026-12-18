@@ -142,9 +142,13 @@
                 body: JSON.stringify({ pesan: teks, sistem: sistem ? sistem.value : undefined }),
             });
             if (res.status === 429) throw new Error('Terlalu banyak pesan. Tunggu sebentar ya, Kak.');
-            if (!res.ok) throw new Error('Maaf, chatbot sedang gangguan. Coba lagi.');
+            if (!res.ok) {
+                // Di mode debug Laravel mengirim pesan error; tampilkan supaya penyebabnya terlihat
+                const err = await res.json().catch(() => ({}));
+                throw new Error('Maaf, chatbot sedang gangguan. Coba lagi.' + (err.message ? `\n(Detail: ${err.message})` : ''));
+            }
             const data = await res.json();
-            menunggu.textContent = data.jawaban;
+            menunggu.textContent = data.jawaban + (data.error ? `\n(Detail: ${data.error})` : '');
             (data.rekomendasi || []).forEach(j => kartuJadwal(j, 'Daftar jadwal ini'));
             (data.alternatif || []).forEach(j => kartuJadwal(j, 'Daftar alternatif ini'));
         } catch (e) {

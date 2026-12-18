@@ -49,7 +49,14 @@ class ChatbotController extends Controller
             'debug' => $hasil->debug,
         ]);
 
-        return response()->json($hasil->toArray());
+        $respons = $hasil->toArray();
+
+        // Mode debug (APP_DEBUG=true): tampilkan penyebab error di widget supaya mudah dicek
+        if (config('app.debug') && isset($hasil->debug['error'])) {
+            $respons['error'] = $hasil->debug['error'];
+        }
+
+        return response()->json($respons);
     }
 
     // POST /pasien/chatbot/daftar  {id_jadwal, keluhan}

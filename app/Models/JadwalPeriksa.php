@@ -25,4 +25,10 @@ class JadwalPeriksa extends Model
     {
         return $this->hasMany(DaftarPoli::class, 'id_jadwal');
     }
+
+    # Batas pasien per jadwal (tabel kuota, dipakai chatbot)
+    public function kuota()
+    {
+        return $this->hasOne(Kuota::class, 'id_jadwal');
+    }
 }

@@ -50,6 +50,19 @@ Catatan: tabel `daftar_poli` tidak punya kolom tanggal, jadi **kuota terisi = ju
 
 ## 3. Pengujian 240 skenario
 
+Draf 240 skenario sudah ada di `database/data/skenario_uji.csv`: 6 jenis constraint x 40,
+tiap jenis 13 mudah / 14 sedang / 13 sulit, dan tepat 120 kasus "tidak tersedia".
+Kolom `penulis` = `draf-claude`. Untuk Threat 2, ganti sebagian pertanyaan dengan tulisan orang di luar tim
+(ubah `penulis` menjadi `luar`), dan periksa ulang kolom slot setiap kali pertanyaan diubah.
+
+**Pakai database terpisah** supaya data web lokal tidak terhapus oleh `migrate:fresh`:
+buat file kosong `database/evaluasi.sqlite`, lalu buat `.env.evaluasi` (salinan `.env`) dengan
+```
+DB_CONNECTION=sqlite
+DB_DATABASE=C:\path\lengkap\ke\Poli-Laravel\database\evaluasi.sqlite
+```
+dan tambahkan `--env=evaluasi` di setiap perintah di bawah.
+
 1. **Bekukan data** (wajib sebelum pengujian, supaya kunci jawaban tidak berubah):
    ```bash
    php artisan migrate:fresh --seed

@@ -1,0 +1,241 @@
+kode,pertanyaan,jenis_constraint,tingkat,tanggal_acuan,poli,dokter,hari,jam_dari,jam_sampai,penulis
+S001,Siapa dokter poli anak yang praktik hari Minggu?,poli_hari,mudah,2026-12-16,Poli Anak,,Minggu,,,draf-claude
+S002,Apakah poli penyakit dalam buka hari Jumat?,poli_hari,mudah,2026-12-14,Poli Penyakit Dalam,,Jumat,,,draf-claude
+S003,Siapa dokter poli umum yang praktik hari Jumat?,poli_hari,mudah,2026-12-16,Poli Umum,,Jumat,,,draf-claude
+S004,Poli gigi hari Rabu ada dokter?,poli_hari,mudah,2026-12-14,Poli Gigi,,Rabu,,,draf-claude
+S005,Poli umum hari Selasa ada dokter?,poli_hari,mudah,2026-12-20,Poli Umum,,Selasa,,,draf-claude
+S006,Poli anak hari Jumat ada dokter?,poli_hari,mudah,2026-12-20,Poli Anak,,Jumat,,,draf-claude
+S007,Siapa dokter poli anak yang praktik hari Sabtu?,poli_hari,mudah,2026-12-18,Poli Anak,,Sabtu,,,draf-claude
+S008,Poli gigi hari Selasa ada dokter?,poli_hari,mudah,2026-12-16,Poli Gigi,,Selasa,,,draf-claude
+S009,Poli kandungan hari Minggu ada dokter?,poli_hari,mudah,2026-12-18,Poli Kandungan,,Minggu,,,draf-claude
+S010,Siapa dokter poli gigi yang praktik hari Senin?,poli_hari,mudah,2026-12-15,Poli Gigi,,Senin,,,draf-claude
+S011,Siapa dokter poli gigi yang praktik hari Rabu?,poli_hari,mudah,2026-12-18,Poli Gigi,,Rabu,,,draf-claude
+S012,Siapa dokter poli penyakit dalam yang praktik hari Selasa?,poli_hari,mudah,2026-12-18,Poli Penyakit Dalam,,Selasa,,,draf-claude
+S013,Apakah poli penyakit dalam buka hari Selasa?,poli_hari,mudah,2026-12-20,Poli Penyakit Dalam,,Selasa,,,draf-claude
+S014,kalau besok dokter penyakit dalam buka nggak kak,poli_hari,sedang,2026-12-15,Poli Penyakit Dalam,,Rabu,,,draf-claude
+S015,kalau hari ini poli THT buka nggak kak,poli_hari,sedang,2026-12-14,Poli THT,,Senin,,,draf-claude
+S016,poli gigi besok ada yang praktik ga?,poli_hari,sedang,2026-12-15,Poli Gigi,,Rabu,,,draf-claude
+S017,kalau besok poli umum buka nggak kak,poli_hari,sedang,2026-12-14,Poli Umum,,Selasa,,,draf-claude
+S018,poli umum hari ini ada yang praktik ga?,poli_hari,sedang,2026-12-15,Poli Umum,,Selasa,,,draf-claude
+S019,dokter THT hari ini ada yang praktik ga?,poli_hari,sedang,2026-12-20,Poli THT,,Minggu,,,draf-claude
+S020,kalau hari ini poli gigi buka nggak kak,poli_hari,sedang,2026-12-16,Poli Gigi,,Rabu,,,draf-claude
+S021,"mau periksa ke spesialis anak hari ini, ada?",poli_hari,sedang,2026-12-18,Poli Anak,,Jumat,,,draf-claude
+S022,kalau hari ini poli anak buka nggak kak,poli_hari,sedang,2026-12-19,Poli Anak,,Sabtu,,,draf-claude
+S023,dokter umum besok ada yang praktik ga?,poli_hari,sedang,2026-12-18,Poli Umum,,Sabtu,,,draf-claude
+S024,"mau periksa ke spesialis anak besok, ada?",poli_hari,sedang,2026-12-18,Poli Anak,,Sabtu,,,draf-claude
+S025,dokter anak hari ini ada yang praktik ga?,poli_hari,sedang,2026-12-14,Poli Anak,,Senin,,,draf-claude
+S026,"mau periksa ke poli kandungan hari ini, ada?",poli_hari,sedang,2026-12-16,Poli Kandungan,,Rabu,,,draf-claude
+S027,kalau besok poli gigi buka nggak kak,poli_hari,sedang,2026-12-20,Poli Gigi,,Senin,,,draf-claude
+S028,poli anakk hari ini ad dktr gk,poli_hari,sulit,2026-12-18,Poli Anak,,Jumat,,,draf-claude
+S029,besok bs periksa di poli gigii?,poli_hari,sulit,2026-12-14,Poli Gigi,,Selasa,,,draf-claude
+S030,poli gigii hari ini ad dktr gk,poli_hari,sulit,2026-12-19,Poli Gigi,,Sabtu,,,draf-claude
+S031,min besok poli gigii buka ga ya,poli_hari,sulit,2026-12-15,Poli Gigi,,Rabu,,,draf-claude
+S032,lusa bs periksa di poli peny dalam?,poli_hari,sulit,2026-12-20,Poli Penyakit Dalam,,Selasa,,,draf-claude
+S033,lusa bs periksa di poli umun?,poli_hari,sulit,2026-12-15,Poli Umum,,Kamis,,,draf-claude
+S034,hari ini bs periksa di poli tht?,poli_hari,sulit,2026-12-14,Poli THT,,Senin,,,draf-claude
+S035,min besok poli umun buka ga ya,poli_hari,sulit,2026-12-15,Poli Umum,,Rabu,,,draf-claude
+S036,min besok poli peny dalam buka ga ya,poli_hari,sulit,2026-12-15,Poli Penyakit Dalam,,Rabu,,,draf-claude
+S037,hari ini bs periksa di poli umun?,poli_hari,sulit,2026-12-17,Poli Umum,,Kamis,,,draf-claude
+S038,poli kandunga besok ad dktr gk,poli_hari,sulit,2026-12-20,Poli Kandungan,,Senin,,,draf-claude
+S039,poli tht lusa ad dktr gk,poli_hari,sulit,2026-12-19,Poli THT,,Senin,,,draf-claude
+S040,poli kandunga hari ini ad dktr gk,poli_hari,sulit,2026-12-15,Poli Kandungan,,Selasa,,,draf-claude
+S041,Poli anak hari Sabtu pagi ada dokter?,poli_hari_jam,mudah,2026-12-20,Poli Anak,,Sabtu,07:00,11:00,draf-claude
+S042,Apakah ada yang praktik di poli anak hari Kamis malam?,poli_hari_jam,mudah,2026-12-16,Poli Anak,,Kamis,18:00,22:00,draf-claude
+S043,Poli umum hari Selasa sore ada dokter?,poli_hari_jam,mudah,2026-12-18,Poli Umum,,Selasa,15:00,18:00,draf-claude
+S044,Poli anak hari Kamis malam ada dokter?,poli_hari_jam,mudah,2026-12-14,Poli Anak,,Kamis,18:00,22:00,draf-claude
+S045,Poli THT hari Jumat siang ada dokter?,poli_hari_jam,mudah,2026-12-19,Poli THT,,Jumat,11:00,15:00,draf-claude
+S046,Poli umum hari Selasa pagi ada dokter?,poli_hari_jam,mudah,2026-12-17,Poli Umum,,Selasa,07:00,11:00,draf-claude
+S047,Poli penyakit dalam hari Selasa siang ada dokter?,poli_hari_jam,mudah,2026-12-20,Poli Penyakit Dalam,,Selasa,11:00,15:00,draf-claude
+S048,Poli umum hari Sabtu siang ada dokter?,poli_hari_jam,mudah,2026-12-17,Poli Umum,,Sabtu,11:00,15:00,draf-claude
+S049,Poli umum hari Sabtu pagi ada dokter?,poli_hari_jam,mudah,2026-12-15,Poli Umum,,Sabtu,07:00,11:00,draf-claude
+S050,Apakah ada yang praktik di poli anak hari Minggu siang?,poli_hari_jam,mudah,2026-12-18,Poli Anak,,Minggu,11:00,15:00,draf-claude
+S051,Poli anak hari Jumat siang ada dokter?,poli_hari_jam,mudah,2026-12-14,Poli Anak,,Jumat,11:00,15:00,draf-claude
+S052,Apakah ada yang praktik di poli umum hari Selasa sore?,poli_hari_jam,mudah,2026-12-19,Poli Umum,,Selasa,15:00,18:00,draf-claude
+S053,Poli anak hari Rabu pagi ada dokter?,poli_hari_jam,mudah,2026-12-15,Poli Anak,,Rabu,07:00,11:00,draf-claude
+S054,poli kandungan hari ini siang ada yg praktik?,poli_hari_jam,sedang,2026-12-19,Poli Kandungan,,Sabtu,11:00,15:00,draf-claude
+S055,kalau besok siang ke dokter penyakit dalam bisa ga,poli_hari_jam,sedang,2026-12-16,Poli Penyakit Dalam,,Kamis,11:00,15:00,draf-claude
+S056,poli gigi hari ini siang ada yg praktik?,poli_hari_jam,sedang,2026-12-14,Poli Gigi,,Senin,11:00,15:00,draf-claude
+S057,kalau hari ini siang ke poli penyakit dalam bisa ga,poli_hari_jam,sedang,2026-12-15,Poli Penyakit Dalam,,Selasa,11:00,15:00,draf-claude
+S058,kalau hari ini jam 6 malam ke poli umum bisa ga,poli_hari_jam,sedang,2026-12-18,Poli Umum,,Jumat,18:00,18:00,draf-claude
+S059,poli kandungan hari ini jam 10 pagi ada yg praktik?,poli_hari_jam,sedang,2026-12-15,Poli Kandungan,,Selasa,10:00,10:00,draf-claude
+S060,kalau besok siang ke poli gigi bisa ga,poli_hari_jam,sedang,2026-12-15,Poli Gigi,,Rabu,11:00,15:00,draf-claude
+S061,poli umum hari ini jam 5 sore ada yg praktik?,poli_hari_jam,sedang,2026-12-14,Poli Umum,,Senin,17:00,17:00,draf-claude
+S062,kalau hari ini sore ke poli gigi bisa ga,poli_hari_jam,sedang,2026-12-14,Poli Gigi,,Senin,15:00,18:00,draf-claude
+S063,kalau hari ini jam 10 pagi ke poli anak bisa ga,poli_hari_jam,sedang,2026-12-18,Poli Anak,,Jumat,10:00,10:00,draf-claude
+S064,dokter umum besok sore ada yg praktik?,poli_hari_jam,sedang,2026-12-14,Poli Umum,,Selasa,15:00,18:00,draf-claude
+S065,dokter kandungan besok jam 3 sore ada yg praktik?,poli_hari_jam,sedang,2026-12-14,Poli Kandungan,,Selasa,15:00,15:00,draf-claude
+S066,kalau besok jam 4 sore ke poli obgyn bisa ga,poli_hari_jam,sedang,2026-12-14,Poli Kandungan,,Selasa,16:00,16:00,draf-claude
+S067,kalau besok sore ke poli kandungan bisa ga,poli_hari_jam,sedang,2026-12-20,Poli Kandungan,,Senin,15:00,18:00,draf-claude
+S068,mo ke poli tht hari ini siang bs?,poli_hari_jam,sulit,2026-12-17,Poli THT,,Kamis,11:00,15:00,draf-claude
+S069,mo ke poli gigii lusa pagi bs?,poli_hari_jam,sulit,2026-12-17,Poli Gigi,,Sabtu,07:00,11:00,draf-claude
+S070,besok jam 1 siang poli umun ad yg praktik gk min,poli_hari_jam,sulit,2026-12-14,Poli Umum,,Selasa,13:00,13:00,draf-claude
+S071,mo ke poli peny dalam besok siang bs?,poli_hari_jam,sulit,2026-12-14,Poli Penyakit Dalam,,Selasa,11:00,15:00,draf-claude
+S072,mo ke poli gigii lusa sore bs?,poli_hari_jam,sulit,2026-12-19,Poli Gigi,,Senin,15:00,18:00,draf-claude
+S073,lusa jam 4 sore poli gigii ad yg praktik gk min,poli_hari_jam,sulit,2026-12-20,Poli Gigi,,Selasa,16:00,16:00,draf-claude
+S074,mo ke poli umun hari ini pagi bs?,poli_hari_jam,sulit,2026-12-19,Poli Umum,,Sabtu,07:00,11:00,draf-claude
+S075,mo ke poli umun lusa siang bs?,poli_hari_jam,sulit,2026-12-14,Poli Umum,,Rabu,11:00,15:00,draf-claude
+S076,lusa jam 4 sore poli umun ad yg praktik gk min,poli_hari_jam,sulit,2026-12-20,Poli Umum,,Selasa,16:00,16:00,draf-claude
+S077,mo ke poli tht besok jam 8 pagi bs?,poli_hari_jam,sulit,2026-12-14,Poli THT,,Selasa,08:00,08:00,draf-claude
+S078,mo ke poli umun hari ini jam 2 siang bs?,poli_hari_jam,sulit,2026-12-15,Poli Umum,,Selasa,14:00,14:00,draf-claude
+S079,mo ke poli kandunga hari ini jam 3 sore bs?,poli_hari_jam,sulit,2026-12-18,Poli Kandungan,,Jumat,15:00,15:00,draf-claude
+S080,mo ke poli umun hari ini jam 3 sore bs?,poli_hari_jam,sulit,2026-12-15,Poli Umum,,Selasa,15:00,15:00,draf-claude
+S081,"Saya ingin daftar ke dr. Fajar Nugroho hari Sabtu pagi, bisa?",dokter_jam,mudah,2026-12-17,,Fajar Nugroho,Sabtu,07:00,11:00,draf-claude
+S082,"Saya ingin daftar ke dr. Andi Wijaya hari Jumat, bisa?",dokter_jam,mudah,2026-12-20,,Andi Wijaya,Jumat,,,draf-claude
+S083,"Saya ingin daftar ke dr. Rudi Hartono hari Selasa, bisa?",dokter_jam,mudah,2026-12-15,,Rudi Hartono,Selasa,,,draf-claude
+S084,"Saya ingin daftar ke dr. Sinta Dewi hari Jumat, bisa?",dokter_jam,mudah,2026-12-17,,Sinta Dewi,Jumat,,,draf-claude
+S085,Apakah dr. Andi Wijaya praktik hari Jumat?,dokter_jam,mudah,2026-12-20,,Andi Wijaya,Jumat,,,draf-claude
+S086,Apakah dr. Hendra Gunawan praktik hari Sabtu sore?,dokter_jam,mudah,2026-12-20,,Hendra Gunawan,Sabtu,15:00,18:00,draf-claude
+S087,Apakah dr. Lina Marlina praktik hari Kamis?,dokter_jam,mudah,2026-12-17,,Lina Marlina,Kamis,,,draf-claude
+S088,Apakah dr. Rudi Hartono praktik hari Selasa?,dokter_jam,mudah,2026-12-18,,Rudi Hartono,Selasa,,,draf-claude
+S089,"Saya ingin daftar ke dr. Lina Marlina hari Senin sore, bisa?",dokter_jam,mudah,2026-12-15,,Lina Marlina,Senin,15:00,18:00,draf-claude
+S090,Apakah dr. Dewi Anggraini praktik hari Kamis?,dokter_jam,mudah,2026-12-19,,Dewi Anggraini,Kamis,,,draf-claude
+S091,Apakah drg. Rina Wulandari praktik hari Senin siang?,dokter_jam,mudah,2026-12-20,,Rina Wulandari,Senin,11:00,15:00,draf-claude
+S092,Apakah dr. Lina Marlina praktik hari Rabu?,dokter_jam,mudah,2026-12-19,,Lina Marlina,Rabu,,,draf-claude
+S093,Apakah drg. Rina Wulandari praktik hari Sabtu?,dokter_jam,mudah,2026-12-20,,Rina Wulandari,Sabtu,,,draf-claude
+S094,mau daftar ke dr. Andi hari ini siang,dokter_jam,sedang,2026-12-18,,Andi Wijaya,Jumat,11:00,15:00,draf-claude
+S095,dr. Maya ada hari ini jam 8 pagi ga?,dokter_jam,sedang,2026-12-19,,Maya Kusuma,Sabtu,08:00,08:00,draf-claude
+S096,mau daftar ke dr. Andi hari ini pagi,dokter_jam,sedang,2026-12-17,,Andi Wijaya,Kamis,07:00,11:00,draf-claude
+S097,mau daftar ke dr. Fajar besok jam 8 pagi,dokter_jam,sedang,2026-12-16,,Fajar Nugroho,Kamis,08:00,08:00,draf-claude
+S098,drg. Sari ada besok jam 3 sore ga?,dokter_jam,sedang,2026-12-15,,Sari Lestari,Rabu,15:00,15:00,draf-claude
+S099,mau daftar ke dr. Andi hari ini jam 9 pagi,dokter_jam,sedang,2026-12-17,,Andi Wijaya,Kamis,09:00,09:00,draf-claude
+S100,dr. Maya ada besok pagi ga?,dokter_jam,sedang,2026-12-18,,Maya Kusuma,Sabtu,07:00,11:00,draf-claude
+S101,mau daftar ke dr. Maya besok siang,dokter_jam,sedang,2026-12-18,,Maya Kusuma,Sabtu,11:00,15:00,draf-claude
+S102,mau daftar ke dr. Hendra besok siang,dokter_jam,sedang,2026-12-14,,Hendra Gunawan,Selasa,11:00,15:00,draf-claude
+S103,drg. Sari ada besok jam 2 siang ga?,dokter_jam,sedang,2026-12-15,,Sari Lestari,Rabu,14:00,14:00,draf-claude
+S104,dr. Andi ada hari ini malam ga?,dokter_jam,sedang,2026-12-16,,Andi Wijaya,Rabu,18:00,22:00,draf-claude
+S105,dr. Maya ada hari ini siang ga?,dokter_jam,sedang,2026-12-19,,Maya Kusuma,Sabtu,11:00,15:00,draf-claude
+S106,dr. Andi ada besok jam 10 pagi ga?,dokter_jam,sedang,2026-12-17,,Andi Wijaya,Jumat,10:00,10:00,draf-claude
+S107,mau daftar ke dr. Maya besok pagi,dokter_jam,sedang,2026-12-18,,Maya Kusuma,Sabtu,07:00,11:00,draf-claude
+S108,mau ke drg rina hari ini jam 9 pagi bs?,dokter_jam,sulit,2026-12-19,,Rina Wulandari,Sabtu,09:00,09:00,draf-claude
+S109,mau ke dr andi lusa siang bs?,dokter_jam,sulit,2026-12-16,,Andi Wijaya,Jumat,11:00,15:00,draf-claude
+S110,dr andi praktek hari ini jam 3 sore gk,dokter_jam,sulit,2026-12-17,,Andi Wijaya,Kamis,15:00,15:00,draf-claude
+S111,mau ke dr andi lusa pagi bs?,dokter_jam,sulit,2026-12-16,,Andi Wijaya,Jumat,07:00,11:00,draf-claude
+S112,mau ke dr sinta besok sore bs?,dokter_jam,sulit,2026-12-14,,Sinta Dewi,Selasa,15:00,18:00,draf-claude
+S113,dr rudi praktek lusa sore gk,dokter_jam,sulit,2026-12-20,,Rudi Hartono,Selasa,15:00,18:00,draf-claude
+S114,drg rina praktek lusa jam 1 siang gk,dokter_jam,sulit,2026-12-19,,Rina Wulandari,Senin,13:00,13:00,draf-claude
+S115,mau ke drg rina lusa jam 1 siang bs?,dokter_jam,sulit,2026-12-19,,Rina Wulandari,Senin,13:00,13:00,draf-claude
+S116,mau ke drg sari lusa pagi bs?,dokter_jam,sulit,2026-12-14,,Sari Lestari,Rabu,07:00,11:00,draf-claude
+S117,mau ke dr andi hari ini siang bs?,dokter_jam,sulit,2026-12-18,,Andi Wijaya,Jumat,11:00,15:00,draf-claude
+S118,mau ke dr hendra hari ini pagi bs?,dokter_jam,sulit,2026-12-18,,Hendra Gunawan,Jumat,07:00,11:00,draf-claude
+S119,mau ke drg rina hari ini jam 3 sore bs?,dokter_jam,sulit,2026-12-17,,Rina Wulandari,Kamis,15:00,15:00,draf-claude
+S120,dr maya praktek lusa pagi gk,dokter_jam,sulit,2026-12-17,,Maya Kusuma,Sabtu,07:00,11:00,draf-claude
+S121,Poli anak hari Sabtu masih bisa daftar?,kuota,mudah,2026-12-16,Poli Anak,,Sabtu,,,draf-claude
+S122,Poli kandungan hari Rabu masih bisa daftar?,kuota,mudah,2026-12-20,Poli Kandungan,,Rabu,,,draf-claude
+S123,Poli umum hari Sabtu masih bisa daftar?,kuota,mudah,2026-12-17,Poli Umum,,Sabtu,,,draf-claude
+S124,Poli penyakit dalam hari Selasa masih bisa daftar?,kuota,mudah,2026-12-18,Poli Penyakit Dalam,,Selasa,,,draf-claude
+S125,Poli gigi hari Rabu masih bisa daftar?,kuota,mudah,2026-12-19,Poli Gigi,,Rabu,,,draf-claude
+S126,Poli anak hari Senin masih bisa daftar?,kuota,mudah,2026-12-18,Poli Anak,,Senin,,,draf-claude
+S127,Apakah kuota poli gigi hari Senin masih ada?,kuota,mudah,2026-12-20,Poli Gigi,,Senin,,,draf-claude
+S128,Apakah kuota poli penyakit dalam hari Selasa masih ada?,kuota,mudah,2026-12-17,Poli Penyakit Dalam,,Selasa,,,draf-claude
+S129,Apakah kuota poli umum hari Jumat masih ada?,kuota,mudah,2026-12-19,Poli Umum,,Jumat,,,draf-claude
+S130,Apakah kuota poli umum hari Selasa masih ada?,kuota,mudah,2026-12-18,Poli Umum,,Selasa,,,draf-claude
+S131,Apakah kuota poli THT hari Senin masih ada?,kuota,mudah,2026-12-18,Poli THT,,Senin,,,draf-claude
+S132,Poli kandungan hari Sabtu masih bisa daftar?,kuota,mudah,2026-12-14,Poli Kandungan,,Sabtu,,,draf-claude
+S133,Poli anak hari Jumat masih bisa daftar?,kuota,mudah,2026-12-14,Poli Anak,,Jumat,,,draf-claude
+S134,poli penyakit dalam besok masih bisa daftar ga?,kuota,sedang,2026-12-18,Poli Penyakit Dalam,,Sabtu,,,draf-claude
+S135,poli anak hari ini masih bisa daftar ga?,kuota,sedang,2026-12-18,Poli Anak,,Jumat,,,draf-claude
+S136,kuota dokter gigi hari ini udah penuh belum?,kuota,sedang,2026-12-19,Poli Gigi,,Sabtu,,,draf-claude
+S137,dokter umum besok masih bisa daftar ga?,kuota,sedang,2026-12-16,Poli Umum,,Kamis,,,draf-claude
+S138,kuota poli umum hari ini udah penuh belum?,kuota,sedang,2026-12-15,Poli Umum,,Selasa,,,draf-claude
+S139,kuota poli anak hari ini udah penuh belum?,kuota,sedang,2026-12-14,Poli Anak,,Senin,,,draf-claude
+S140,kuota dokter gigi besok udah penuh belum?,kuota,sedang,2026-12-20,Poli Gigi,,Senin,,,draf-claude
+S141,kuota poli dalam hari ini udah penuh belum?,kuota,sedang,2026-12-15,Poli Penyakit Dalam,,Selasa,,,draf-claude
+S142,kuota poli tht hari ini udah penuh belum?,kuota,sedang,2026-12-14,Poli THT,,Senin,,,draf-claude
+S143,dokter penyakit dalam besok masih bisa daftar ga?,kuota,sedang,2026-12-20,Poli Penyakit Dalam,,Senin,,,draf-claude
+S144,kuota dokter penyakit dalam besok udah penuh belum?,kuota,sedang,2026-12-14,Poli Penyakit Dalam,,Selasa,,,draf-claude
+S145,kuota poli gigi besok udah penuh belum?,kuota,sedang,2026-12-15,Poli Gigi,,Rabu,,,draf-claude
+S146,kuota dokter umum hari ini udah penuh belum?,kuota,sedang,2026-12-19,Poli Umum,,Sabtu,,,draf-claude
+S147,kuota poli umum besok udah penuh belum?,kuota,sedang,2026-12-20,Poli Umum,,Senin,,,draf-claude
+S148,besok poli gigii udh full blm?,kuota,sulit,2026-12-15,Poli Gigi,,Rabu,,,draf-claude
+S149,hari ini poli peny dalam udh full blm?,kuota,sulit,2026-12-19,Poli Penyakit Dalam,,Sabtu,,,draf-claude
+S150,poli gigii besok msh ada kuota gk,kuota,sulit,2026-12-14,Poli Gigi,,Selasa,,,draf-claude
+S151,besok poli anakk udh full blm?,kuota,sulit,2026-12-17,Poli Anak,,Jumat,,,draf-claude
+S152,hari ini poli umun udh full blm?,kuota,sulit,2026-12-15,Poli Umum,,Selasa,,,draf-claude
+S153,lusa poli anakk udh full blm?,kuota,sulit,2026-12-17,Poli Anak,,Sabtu,,,draf-claude
+S154,besok poli kandunga udh full blm?,kuota,sulit,2026-12-15,Poli Kandungan,,Rabu,,,draf-claude
+S155,lusa poli gigii udh full blm?,kuota,sulit,2026-12-17,Poli Gigi,,Sabtu,,,draf-claude
+S156,poli anakk lusa msh ada kuota gk,kuota,sulit,2026-12-16,Poli Anak,,Jumat,,,draf-claude
+S157,poli kandunga besok msh ada kuota gk,kuota,sulit,2026-12-20,Poli Kandungan,,Senin,,,draf-claude
+S158,poli kandunga hari ini msh ada kuota gk,kuota,sulit,2026-12-17,Poli Kandungan,,Kamis,,,draf-claude
+S159,poli peny dalam besok msh ada kuota gk,kuota,sulit,2026-12-17,Poli Penyakit Dalam,,Jumat,,,draf-claude
+S160,poli gigii lusa msh ada kuota gk,kuota,sulit,2026-12-17,Poli Gigi,,Sabtu,,,draf-claude
+S161,Di klinik ini ada poli gigi?,poli_tidak_ada,mudah,2026-12-20,Poli Gigi,,,,,draf-claude
+S162,Apakah ada poli akupunktur?,poli_tidak_ada,mudah,2026-12-14,akupunktur,,,,,draf-claude
+S163,Apakah ada poli anak?,poli_tidak_ada,mudah,2026-12-14,Poli Anak,,,,,draf-claude
+S164,Di klinik ini ada poli penyakit dalam?,poli_tidak_ada,mudah,2026-12-15,Poli Penyakit Dalam,,,,,draf-claude
+S165,Di klinik ini ada poli anak?,poli_tidak_ada,mudah,2026-12-19,Poli Anak,,,,,draf-claude
+S166,Apakah ada poli jiwa?,poli_tidak_ada,mudah,2026-12-19,jiwa,,,,,draf-claude
+S167,Di klinik ini ada poli psikologi?,poli_tidak_ada,mudah,2026-12-18,psikologi,,,,,draf-claude
+S168,Apakah ada poli mata?,poli_tidak_ada,mudah,2026-12-14,mata,,,,,draf-claude
+S169,Di klinik ini ada poli THT?,poli_tidak_ada,mudah,2026-12-19,Poli THT,,,,,draf-claude
+S170,Di klinik ini ada poli rehabilitasi medik?,poli_tidak_ada,mudah,2026-12-15,rehabilitasi medik,,,,,draf-claude
+S171,Apakah ada poli penyakit dalam?,poli_tidak_ada,mudah,2026-12-15,Poli Penyakit Dalam,,,,,draf-claude
+S172,Di klinik ini ada poli ortopedi?,poli_tidak_ada,mudah,2026-12-18,ortopedi,,,,,draf-claude
+S173,Di klinik ini ada poli umum?,poli_tidak_ada,mudah,2026-12-14,Poli Umum,,,,,draf-claude
+S174,klinik sini punya poli laktasi nggak,poli_tidak_ada,sedang,2026-12-19,laktasi,,,,,draf-claude
+S175,klinik sini punya poli umum nggak,poli_tidak_ada,sedang,2026-12-19,Poli Umum,,,,,draf-claude
+S176,ada poli geriatri ga kak?,poli_tidak_ada,sedang,2026-12-17,geriatri,,,,,draf-claude
+S177,klinik sini punya poli saraf nggak,poli_tidak_ada,sedang,2026-12-15,saraf,,,,,draf-claude
+S178,ada yang praktik umum ga kak?,poli_tidak_ada,sedang,2026-12-18,Poli Umum,,,,,draf-claude
+S179,klinik sini punya poli dalam nggak,poli_tidak_ada,sedang,2026-12-17,Poli Penyakit Dalam,,,,,draf-claude
+S180,klinik sini punya poli rehabilitasi medik nggak,poli_tidak_ada,sedang,2026-12-18,rehabilitasi medik,,,,,draf-claude
+S181,ada yang praktik anak ga kak?,poli_tidak_ada,sedang,2026-12-20,Poli Anak,,,,,draf-claude
+S182,klinik sini punya poli vaksin nggak,poli_tidak_ada,sedang,2026-12-14,vaksin,,,,,draf-claude
+S183,ada poli fisioterapi ga kak?,poli_tidak_ada,sedang,2026-12-19,fisioterapi,,,,,draf-claude
+S184,ada poli dalam ga kak?,poli_tidak_ada,sedang,2026-12-19,Poli Penyakit Dalam,,,,,draf-claude
+S185,ada poli penyakit dalam ga kak?,poli_tidak_ada,sedang,2026-12-16,Poli Penyakit Dalam,,,,,draf-claude
+S186,klinik sini punya dokter umum nggak,poli_tidak_ada,sedang,2026-12-18,Poli Umum,,,,,draf-claude
+S187,klinik sini punya poli fisioterapi nggak,poli_tidak_ada,sedang,2026-12-15,fisioterapi,,,,,draf-claude
+S188,ad poli gigii gk min,poli_tidak_ada,sulit,2026-12-18,Poli Gigi,,,,,draf-claude
+S189,pli paru ada g,poli_tidak_ada,sulit,2026-12-19,paru,,,,,draf-claude
+S190,ad pli onkologi gk min,poli_tidak_ada,sulit,2026-12-20,onkologi,,,,,draf-claude
+S191,ad poli umun gk min,poli_tidak_ada,sulit,2026-12-16,Poli Umum,,,,,draf-claude
+S192,ad pli paru gk min,poli_tidak_ada,sulit,2026-12-19,paru,,,,,draf-claude
+S193,ad pli psikologi gk min,poli_tidak_ada,sulit,2026-12-18,psikologi,,,,,draf-claude
+S194,ad poli anakk gk min,poli_tidak_ada,sulit,2026-12-19,Poli Anak,,,,,draf-claude
+S195,pli urologi ada g,poli_tidak_ada,sulit,2026-12-14,urologi,,,,,draf-claude
+S196,ad poli peny dalam gk min,poli_tidak_ada,sulit,2026-12-16,Poli Penyakit Dalam,,,,,draf-claude
+S197,poli peny dalam ada g,poli_tidak_ada,sulit,2026-12-16,Poli Penyakit Dalam,,,,,draf-claude
+S198,ad pli geriatri gk min,poli_tidak_ada,sulit,2026-12-19,geriatri,,,,,draf-claude
+S199,poli anakk ada g,poli_tidak_ada,sulit,2026-12-16,Poli Anak,,,,,draf-claude
+S200,poli umun ada g,poli_tidak_ada,sulit,2026-12-20,Poli Umum,,,,,draf-claude
+S201,Jadwal terdekat poli umum setelah jam 1 siang?,kombinasi,mudah,2026-12-19,Poli Umum,,,13:00,23:59,draf-claude
+S202,Jadwal terdekat poli penyakit dalam setelah jam 5 sore?,kombinasi,mudah,2026-12-19,Poli Penyakit Dalam,,,17:00,23:59,draf-claude
+S203,Jadwal terdekat poli anak sebelum jam 5 sore?,kombinasi,mudah,2026-12-20,Poli Anak,,,00:00,17:00,draf-claude
+S204,Jadwal terdekat poli penyakit dalam sebelum jam 9 pagi?,kombinasi,mudah,2026-12-17,Poli Penyakit Dalam,,,00:00,09:00,draf-claude
+S205,Jadwal poli umum setelah jam 5 sore hari apa saja?,kombinasi,mudah,2026-12-17,Poli Umum,,,17:00,23:59,draf-claude
+S206,Jadwal poli THT sebelum jam 4 sore hari apa saja?,kombinasi,mudah,2026-12-16,Poli THT,,,00:00,16:00,draf-claude
+S207,Jadwal terdekat poli kandungan sebelum jam 3 sore?,kombinasi,mudah,2026-12-19,Poli Kandungan,,,00:00,15:00,draf-claude
+S208,Jadwal poli penyakit dalam setelah jam 4 sore hari apa saja?,kombinasi,mudah,2026-12-20,Poli Penyakit Dalam,,,16:00,23:59,draf-claude
+S209,Jadwal terdekat poli THT setelah jam 1 siang?,kombinasi,mudah,2026-12-19,Poli THT,,,13:00,23:59,draf-claude
+S210,Jadwal terdekat poli umum sebelum jam 6 malam?,kombinasi,mudah,2026-12-20,Poli Umum,,,00:00,18:00,draf-claude
+S211,Jadwal poli THT setelah jam 4 sore hari apa saja?,kombinasi,mudah,2026-12-15,Poli THT,,,16:00,23:59,draf-claude
+S212,Jadwal poli umum sebelum jam 3 sore hari apa saja?,kombinasi,mudah,2026-12-19,Poli Umum,,,00:00,15:00,draf-claude
+S213,Jadwal terdekat poli gigi setelah jam 3 sore?,kombinasi,mudah,2026-12-14,Poli Gigi,,,15:00,23:59,draf-claude
+S214,jadwal terdekat poli umum sebelum jam 3 sore dong,kombinasi,sedang,2026-12-20,Poli Umum,,,00:00,15:00,draf-claude
+S215,dokter umum yg buka sebelum jam 9 pagi kapan aja?,kombinasi,sedang,2026-12-14,Poli Umum,,,00:00,09:00,draf-claude
+S216,jadwal terdekat poli dalam setelah jam 6 malam dong,kombinasi,sedang,2026-12-14,Poli Penyakit Dalam,,,18:00,23:59,draf-claude
+S217,poli tht yg buka setelah jam 5 sore kapan aja?,kombinasi,sedang,2026-12-20,Poli THT,,,17:00,23:59,draf-claude
+S218,poli dalam yg buka setelah jam 12 siang kapan aja?,kombinasi,sedang,2026-12-18,Poli Penyakit Dalam,,,12:00,23:59,draf-claude
+S219,jadwal terdekat poli umum setelah jam 1 siang dong,kombinasi,sedang,2026-12-15,Poli Umum,,,13:00,23:59,draf-claude
+S220,poli kandungan yg buka setelah jam 6 malam kapan aja?,kombinasi,sedang,2026-12-15,Poli Kandungan,,,18:00,23:59,draf-claude
+S221,jadwal terdekat poli penyakit dalam setelah jam 9 pagi dong,kombinasi,sedang,2026-12-18,Poli Penyakit Dalam,,,09:00,23:59,draf-claude
+S222,poli anak yg buka setelah jam 6 malam kapan aja?,kombinasi,sedang,2026-12-20,Poli Anak,,,18:00,23:59,draf-claude
+S223,jadwal terdekat poli anak setelah jam 1 siang dong,kombinasi,sedang,2026-12-14,Poli Anak,,,13:00,23:59,draf-claude
+S224,jadwal terdekat poli tht setelah jam 12 siang dong,kombinasi,sedang,2026-12-15,Poli THT,,,12:00,23:59,draf-claude
+S225,dokter umum yg buka setelah jam 4 sore kapan aja?,kombinasi,sedang,2026-12-18,Poli Umum,,,16:00,23:59,draf-claude
+S226,poli penyakit dalam yg buka setelah jam 1 siang kapan aja?,kombinasi,sedang,2026-12-20,Poli Penyakit Dalam,,,13:00,23:59,draf-claude
+S227,jadwal terdekat poli gigi setelah jam 9 pagi dong,kombinasi,sedang,2026-12-15,Poli Gigi,,,09:00,23:59,draf-claude
+S228,jdwl terdekat poli anakk sebelum jam 1 siang,kombinasi,sulit,2026-12-15,Poli Anak,,,00:00,13:00,draf-claude
+S229,poli peny dalam setelah jam 9 pagi kpn aj ada?,kombinasi,sulit,2026-12-18,Poli Penyakit Dalam,,,09:00,23:59,draf-claude
+S230,poli tht sebelum jam 3 sore kpn aj ada?,kombinasi,sulit,2026-12-17,Poli THT,,,00:00,15:00,draf-claude
+S231,poli tht sebelum jam 12 siang kpn aj ada?,kombinasi,sulit,2026-12-19,Poli THT,,,00:00,12:00,draf-claude
+S232,jdwl terdekat poli gigii setelah jam 9 pagi,kombinasi,sulit,2026-12-17,Poli Gigi,,,09:00,23:59,draf-claude
+S233,poli kandunga setelah jam 3 sore kpn aj ada?,kombinasi,sulit,2026-12-17,Poli Kandungan,,,15:00,23:59,draf-claude
+S234,jdwl terdekat poli gigii sebelum jam 12 siang,kombinasi,sulit,2026-12-18,Poli Gigi,,,00:00,12:00,draf-claude
+S235,poli anakk sebelum jam 5 sore kpn aj ada?,kombinasi,sulit,2026-12-15,Poli Anak,,,00:00,17:00,draf-claude
+S236,jdwl terdekat poli tht sebelum jam 12 siang,kombinasi,sulit,2026-12-16,Poli THT,,,00:00,12:00,draf-claude
+S237,poli kandunga setelah jam 4 sore kpn aj ada?,kombinasi,sulit,2026-12-15,Poli Kandungan,,,16:00,23:59,draf-claude
+S238,poli umun sebelum jam 6 malam kpn aj ada?,kombinasi,sulit,2026-12-17,Poli Umum,,,00:00,18:00,draf-claude
+S239,poli gigii sebelum jam 1 siang kpn aj ada?,kombinasi,sulit,2026-12-15,Poli Gigi,,,00:00,13:00,draf-claude
+S240,poli gigii sebelum jam 6 malam kpn aj ada?,kombinasi,sulit,2026-12-19,Poli Gigi,,,00:00,18:00,draf-claude

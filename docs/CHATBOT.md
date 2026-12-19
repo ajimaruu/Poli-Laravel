@@ -85,6 +85,8 @@ dan tambahkan `--env=evaluasi` di setiap perintah di bawah.
    ```
    Bisa dihentikan (Ctrl+C) dan dilanjutkan; hasil yang sudah ada dilewati. `--ulang` untuk mengulang dari awal,
    `--jeda=2000` untuk memberi jeda 2 detik antar pertanyaan jika memakai API dengan rate limit.
+   `--jenis=poli_tidak_ada` (boleh beberapa, pisahkan koma) atau `--kode=S161,S162` untuk menjalankan
+   sebagian skenario saja.
 5. **Laporan** (tabel metrik canvas + uji McNemar eksak + CSV per skenario):
    ```bash
    php artisan chatbot:laporan
@@ -95,12 +97,41 @@ dan tambahkan `--env=evaluasi` di setiap perintah di bawah.
 | Metrik | Benar jika |
 |---|---|
 | Akurasi rekomendasi | Jadwal yang direkomendasikan sama persis dengan kunci. Kasus tidak tersedia: tidak ada rekomendasi dan `tidak_tersedia = true` |
-| Constraint terpenuhi | Semua rekomendasi lolos poli, dokter, hari, jam, status aktif, kuota; semua alternatif aktif dan kuotanya ada |
+| Constraint terpenuhi | Semua rekomendasi lolos poli, dokter, hari, jam, status aktif, kuota; semua alternatif aktif dan kuotanya ada. Merekomendasikan jadwal untuk poli/dokter yang tidak ada = melanggar |
 | Sesuai database | Tidak ada jadwal, dokter, poli, atau jam di jawaban yang tidak ada di database |
-| Ketepatan menolak | (Kasus tidak tersedia) jujur tidak tersedia + minimal satu alternatif valid di poli yang sama. Untuk poli/dokter yang memang tidak ada, cukup jujur |
+| Ketepatan menolak | (Kasus tidak tersedia) jujur tidak tersedia + minimal satu alternatif valid di poli yang sama. Untuk poli/dokter yang memang tidak ada, atau poli yang di database tidak punya jadwal lain yang masih ada kuotanya (contoh Poli THT, Poli Kandungan), cukup jujur dan tidak menawarkan alternatif yang tidak valid |
 | Waktu respons | Rata-rata `latency_ms` dari pesan masuk sampai jawaban akhir |
 
 Tiap skenario dinilai dengan suara mayoritas dari semua run (benar di 2 dari 3 run).
+
+### Menilai ulang dan analisis kesalahan
+
+- `php artisan chatbot:nilai-ulang` menilai ulang semua hasil tersimpan (A dan B) dengan aturan `Penilai.php`
+  terbaru **tanpa memanggil LLM**. Jalankan setiap kali aturan penilaian berubah.
+- `php artisan chatbot:detail --jenis=poli_tidak_ada [--salah]` mengekspor jawaban per skenario per run
+  (pertanyaan, kunci, jawaban, rekomendasi, catatan penilai, slot poli Sistem B) ke
+  `storage/app/private/chatbot/detail_*.csv`.
+
+### Revisi 2026-12-19 (hasil evaluasi pertama, llama3.1:8b)
+
+Evaluasi pertama menunjukkan Sistem B kalah di jenis `poli_tidak_ada` (12/40 vs 28/40) dan ketepatan
+menolak B hanya 49,2%. Penyebab dan perbaikannya:
+
+1. **Sistem B: LLM pengurai mengganti poli yang tidak ada dengan poli yang ada.** Pengurai diberi daftar
+   poli, sehingga "poli paru" bisa diurai menjadi Poli Penyakit Dalam, lalu B merekomendasikan jadwal.
+   Perbaikan: slot poli dicocokkan ulang dengan kata-kata asli pasien (`SlotNormalizer::sesuaikanPoliDenganPesan`).
+   Jika pasien menulis "poli X" dan X tidak ada di database, slot ditandai tidak dikenal dan B menolak.
+   Diuji pada 240 skenario dengan slot yang benar: tidak ada satu slot pun yang berubah, dan 19 skenario
+   poli fiktif tetap ditolak walau LLM memetakannya ke poli lain. Nama poli juga kini menerima singkatan
+   per kata ("peny dalam") dan sinonim medis di `config/chatbot.php` (`sinonim_poli`).
+2. **Penilai (berlaku sama untuk A dan B):**
+   - Rekomendasi jadwal untuk poli/dokter yang tidak ada sebelumnya lolos "constraint terpenuhi"; kini dihitung melanggar.
+   - "Ketepatan menolak" mewajibkan alternatif, padahal untuk 40 dari 120 kasus tidak tersedia (Poli THT,
+     Poli Kandungan, dr. Fajar, dr. Dewi) database tidak punya alternatif sama sekali, sehingga kasus itu
+     mustahil dinilai benar untuk sistem mana pun. Kini cukup menolak dengan jujur tanpa alternatif palsu.
+   - Nama poli fiktif dua kata yang ditanyakan pasien ("rehabilitasi medik") tidak lagi dianggap halusinasi.
+
+Skenario dan kunci jawaban tidak diubah (kunci 240 skenario diperiksa sama persis sebelum dan sesudah revisi).
 Jadwal ditentukan per **hari**, jam satu titik harus berada di dalam jam praktik, dan rentang jam cukup beririsan.
 
 ## 4. Tes otomatis

@@ -49,6 +49,16 @@ return [
         'malam' => ['18:00', '22:00'],
     ],
 
+    // Sinonim nama poli yang umum dipakai pasien (dipakai Sistem B saat mencocokkan nama poli).
+    // Hanya padanan istilah medis, bukan poli lain yang "mirip".
+    'sinonim_poli' => [
+        'Poli Kandungan' => ['obgyn', 'obsgyn', 'kebidanan', 'obstetri', 'ginekologi'],
+        'Poli THT' => ['telinga', 'telinga hidung', 'hidung', 'tenggorokan'],
+        'Poli Penyakit Dalam' => ['internis'],
+        'Poli Anak' => ['pediatri', 'pediatrik'],
+        'Poli Gigi' => ['dental'],
+    ],
+
     // Berapa kali Sistem B boleh meminta LLM merevisi jawaban yang gagal validasi
     'maks_revisi' => 1,
 

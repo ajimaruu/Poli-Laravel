@@ -36,7 +36,7 @@ Nama dokter di klinik: {$dokter}.
 
 Keluarkan JSON dengan kunci berikut (null jika tidak disebut pasien):
 - "intent": salah satu dari [{$intent}]
-- "poli": nama poli yang dimaksud pasien. Jika pasien menyebut poli yang TIDAK ada di daftar, tulis apa adanya (contoh "mata"). "dokter anak" berarti poli anak, "dokter gigi" berarti poli gigi.
+- "poli": nama poli yang dimaksud pasien. Jika pasien menyebut poli yang TIDAK ada di daftar, tulis apa adanya dan JANGAN diganti dengan poli lain yang mirip (contoh "poli kulit" tetap "kulit"). "dokter anak" berarti poli anak, "dokter gigi" berarti poli gigi.
 - "dokter": nama dokter yang disebut pasien, apa adanya.
 - "hari": "hari ini", "besok", "lusa", atau nama hari (Senin..Minggu), atau tanggal YYYY-MM-DD.
 - "waktu": "pagi", "siang", "sore", atau "malam".

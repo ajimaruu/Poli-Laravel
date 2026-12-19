@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
 use Throwable;
 
 // php artisan chatbot:evaluasi --sistem=A --run=3
+// php artisan chatbot:evaluasi --sistem=A,B --run=3 --jenis=poli_tidak_ada --ulang   (hanya satu jenis constraint)
 // Menjalankan semua skenario ke sistem yang dipilih dan menilainya otomatis.
 // Bisa dihentikan (Ctrl+C) lalu dilanjutkan: hasil yang sudah ada dilewati.
 // PENTING: jalankan pada database hasil seeder yang sama, dan jangan ada pendaftaran baru
@@ -24,7 +25,8 @@ class EvaluasiChatbot extends Command
         {--sistem=A,B : A, B, atau A,B}
         {--run=3 : Berapa kali tiap skenario dijalankan}
         {--limit= : Hanya N skenario pertama (untuk uji coba)}
-        {--kode= : Hanya skenario dengan kode ini}
+        {--kode= : Hanya skenario dengan kode ini (boleh beberapa, pisahkan koma: S161,S162)}
+        {--jenis= : Hanya jenis constraint ini (boleh beberapa, pisahkan koma: poli_tidak_ada,kuota)}
         {--jeda=0 : Jeda (milidetik) antar pertanyaan, untuk menghindari rate limit}
         {--ulang : Hapus hasil lama dan jalankan ulang}';
 
@@ -37,7 +39,10 @@ class EvaluasiChatbot extends Command
 
         $query = SkenarioUji::orderBy('kode');
         if ($kode = $this->option('kode')) {
-            $query->where('kode', $kode);
+            $query->whereIn('kode', array_map('trim', explode(',', $kode)));
+        }
+        if ($jenis = $this->option('jenis')) {
+            $query->whereIn('jenis_constraint', array_map('trim', explode(',', $jenis)));
         }
         if ($limit = $this->option('limit')) {
             $query->limit((int) $limit);
@@ -113,6 +118,7 @@ class EvaluasiChatbot extends Command
                         'jumlah_panggilan_llm' => $r->jumlahPanggilanLlm,
                         'jumlah_revisi' => $r->jumlahRevisi,
                         'error' => $error,
+                        'debug' => $r->debug,
                     ]);
 
                     $total++;

@@ -9,7 +9,8 @@ use Throwable;
 
 // SISTEM B (USULAN): CHATBOT + MEKANISME VALIDASI BERBASIS DATA
 //   1. LLM ekstrak intent + slot dari pesan pasien      (IntentExtractor)
-//   2. Normalisasi slot ke data pasti                   (SlotNormalizer)
+//   2. Normalisasi slot ke data pasti + cocokkan poli   (SlotNormalizer)
+//      dengan kata-kata asli pasien
 //   3. Query kandidat jadwal + sisa kuota               (ScheduleRepository)
 //   4. LLM menyusun jawaban HANYA dari kandidat
 //   5. Validator mengecek tiap rekomendasi              (RecommendationValidator)
@@ -51,8 +52,13 @@ class ValidatedChatbot implements Chatbot
         // 1-2. Ekstrak + normalisasi
         $ekstrak = $this->extractor->ekstrak($pesan, $acuan);
         $debug['ekstrak'] = $ekstrak['mentah'];
-        $slot = $this->normalizer->normalisasi($ekstrak['data'], $acuan);
+        $slot = $this->normalizer->normalisasi($ekstrak['data'], $acuan, $pesan);
         $debug['slot'] = $slot;
+        $slotLlm = $this->normalizer->normalisasi($ekstrak['data'], $acuan);
+        if ($slotLlm['poli_id'] !== $slot['poli_id'] || $slotLlm['poli_tidak_dikenal'] !== $slot['poli_tidak_dikenal']) {
+            // Dicatat untuk analisis: poli dari LLM dikoreksi oleh kata-kata pasien
+            $debug['koreksi_poli'] = ['dari_llm' => $slotLlm['poli_nama'] ?? $slotLlm['poli_tidak_dikenal'], 'dari_pesan' => $slot['poli_nama'] ?? $slot['poli_tidak_dikenal']];
+        }
 
         // Kasus yang tidak butuh rekomendasi jadwal dijawab dengan template
         if ($template = $this->template($slot)) {

@@ -76,6 +76,13 @@ class ScheduleRepository
     {
         $salah = [];
 
+        // Pasien menanyakan poli/dokter yang tidak ada: jadwal apa pun tidak memenuhi permintaan
+        if (! empty($slot['poli_tidak_dikenal'])) {
+            $salah[] = 'poli_tidak_ada';
+        }
+        if (! empty($slot['dokter_tidak_dikenal'])) {
+            $salah[] = 'dokter_tidak_ada';
+        }
         if ($slot['poli_id'] && $jadwal['poli_id'] !== $slot['poli_id']) {
             $salah[] = 'poli_tidak_cocok';
         }

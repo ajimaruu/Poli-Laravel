@@ -101,10 +101,12 @@ class LaporanChatbot extends Command
         $perJenis = $skenario->groupBy('jenis_constraint')->map(function ($grup, $jenis) use ($mayoritas) {
             $nn = $grup->count();
             $f = fn ($s) => isset($mayoritas[$s]) ? $grup->filter(fn ($x) => $mayoritas[$s][$x->id]['benar'] ?? false)->count()."/{$nn}" : '-';
+            $tolak = $grup->where('harus_tolak', true);
+            $t = fn ($s) => isset($mayoritas[$s]) ? $tolak->filter(fn ($x) => $mayoritas[$s][$x->id]['tolak_benar'] ?? false)->count().'/'.$tolak->count() : '-';
 
-            return [$jenis, $f('A'), $f('B')];
+            return [$jenis, $f('A'), $f('B'), $t('A'), $t('B')];
         })->values()->all();
-        $this->table(['Jenis constraint', 'Akurasi A', 'Akurasi B'], $perJenis);
+        $this->table(['Jenis constraint', 'Akurasi A', 'Akurasi B', 'Tepat menolak A', 'Tepat menolak B'], $perJenis);
 
         // CSV per skenario
         $csv = fopen('php://temp', 'w+');

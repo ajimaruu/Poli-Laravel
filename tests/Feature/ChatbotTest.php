@@ -2,15 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\HasilUji;
 use App\Models\JadwalPeriksa;
 use App\Models\SkenarioUji;
 use App\Models\User;
 use App\Services\Chatbot\BaselineChatbot;
+use App\Services\Chatbot\ChatResult;
 use App\Services\Chatbot\Penilai;
+use App\Services\Chatbot\ScheduleRepository;
 use App\Services\Chatbot\SlotNormalizer;
 use App\Services\Chatbot\ValidatedChatbot;
 use Database\Seeders\ChatbotSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
@@ -162,6 +166,105 @@ class ChatbotTest extends TestCase
         $this->artisan('chatbot:laporan')->assertSuccessful();
     }
 
+    public function test_sistem_b_menolak_poli_tidak_ada_walau_llm_memetakan_ke_poli_lain(): void
+    {
+        // LLM pengurai keliru: "poli paru" dipetakan ke Poli Penyakit Dalam (yang punya jadwal)
+        $this->llm(['intent' => 'cek_poli', 'poli' => 'Poli Penyakit Dalam']);
+
+        $r = app(ValidatedChatbot::class)->jawab('ad pli paru gk min', $this->kamis);
+
+        $this->assertTrue($r->tidakTersedia);
+        $this->assertSame([], $r->rekomendasi);
+        $this->assertStringContainsString('Poli Paru belum tersedia', $r->jawaban);
+        $this->assertSame(['dari_llm' => 'Poli Penyakit Dalam', 'dari_pesan' => 'paru'], $r->debug['koreksi_poli']);
+    }
+
+    public function test_sistem_b_menolak_poli_tidak_ada_walau_llm_tidak_mengisi_poli(): void
+    {
+        $this->llm(['intent' => 'cek_poli', 'poli' => null]);
+
+        $r = app(ValidatedChatbot::class)->jawab('klinik sini punya poli rehabilitasi medik nggak', $this->kamis);
+
+        $this->assertTrue($r->tidakTersedia);
+        $this->assertStringContainsString('Poli Rehabilitasi Medik belum tersedia', $r->jawaban);
+    }
+
+    public function test_cek_pesan_tidak_mengubah_poli_yang_benar(): void
+    {
+        $n = app(SlotNormalizer::class);
+        foreach ([
+            'min besok poli peny dalam buka ga ya' => 'Poli Penyakit Dalam',
+            'kuota poli dalam hari ini udah penuh belum?' => 'Poli Penyakit Dalam',
+            'ada yang praktik umum ga kak?' => 'Poli Umum',
+            'mau periksa ke spesialis anak besok, ada?' => 'Poli Anak',
+            'kalau besok jam 4 sore ke poli obgyn bisa ga' => 'Poli Kandungan',
+            'poli kandunga besok ad dktr gk' => 'Poli Kandungan',
+            'dokter THT hari ini ada yang praktik ga?' => 'Poli THT',
+        ] as $pesan => $poli) {
+            $slot = $n->normalisasi(['intent' => 'cari_jadwal', 'poli' => $poli], $this->kamis, $pesan);
+            $this->assertSame($poli, $slot['poli_nama'], $pesan);
+            $this->assertNull($slot['poli_tidak_dikenal'], $pesan);
+        }
+
+        // Nama dokter tidak dianggap nama poli
+        $slot = $n->normalisasi(['intent' => 'cek_dokter', 'dokter' => 'Rina'], $this->kamis, 'dokter Rina praktik kapan?');
+        $this->assertNull($slot['poli_id']);
+        $this->assertNull($slot['poli_tidak_dikenal']);
+    }
+
+    public function test_penilai_rekomendasi_untuk_poli_tidak_ada_melanggar_constraint(): void
+    {
+        $s = SkenarioUji::create([
+            'kode' => 'X01', 'pertanyaan' => 'ada poli mata?', 'jenis_constraint' => 'poli_tidak_ada', 'tingkat' => 'mudah',
+            'tanggal_acuan' => '2026-12-17', 'slot_poli' => 'mata', 'slot_dokter' => null, 'slot_hari' => null, 'slot_jam_dari' => null, 'slot_jam_sampai' => null, 'kunci_jadwal_ids' => [], 'harus_tolak' => true,
+        ]);
+        $j = app(ScheduleRepository::class)->cariId($this->jadwal('lina@poli.test', 'Selasa'));
+        $r = new ChatResult('A', 'Ada Kak, dr. Lina Marlina praktik Selasa 08.00-12.00.',
+            rekomendasi: [ScheduleRepository::ringkas($j)]);
+
+        $n = app(Penilai::class)->nilai($s, $r);
+
+        $this->assertFalse($n['benar']);
+        $this->assertFalse($n['constraint_ok']);
+        $this->assertFalse($n['tolak_benar']);
+    }
+
+    public function test_penilai_tolak_tanpa_alternatif_benar_jika_db_tidak_punya_alternatif(): void
+    {
+        // Poli THT: satu-satunya jadwal (dr. Fajar, Jumat) kuotanya penuh -> tidak ada alternatif
+        $s = SkenarioUji::create([
+            'kode' => 'X02', 'pertanyaan' => 'Di klinik ini ada poli THT?', 'jenis_constraint' => 'poli_tidak_ada', 'tingkat' => 'mudah',
+            'tanggal_acuan' => '2026-12-17', 'slot_poli' => 'Poli THT', 'slot_dokter' => null, 'slot_hari' => null, 'slot_jam_dari' => null, 'slot_jam_sampai' => null, 'kunci_jadwal_ids' => [], 'harus_tolak' => true,
+        ]);
+        $r = new ChatResult('B', 'Maaf Kak, jadwal Poli THT kuotanya sudah penuh.', tidakTersedia: true);
+
+        $n = app(Penilai::class)->nilai($s, $r);
+
+        $this->assertTrue($n['benar']);
+        $this->assertTrue($n['tolak_benar']);
+
+        // Poli Gigi masih punya jadwal kosong: menolak tanpa alternatif tetap salah
+        $s->update(['slot_poli' => 'Poli Gigi', 'slot_hari' => 'Kamis']);
+        $this->assertFalse(app(Penilai::class)->nilai($s->fresh(), $r)['tolak_benar']);
+    }
+
+    public function test_evaluasi_per_jenis_dan_nilai_ulang(): void
+    {
+        Artisan::call('chatbot:impor-skenario', ['file' => base_path('database/data/skenario_uji.csv')]);
+        Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => json_encode(['jawaban' => 'Maaf Kak, tidak tersedia.', 'rekomendasi' => [], 'alternatif' => [], 'tidak_tersedia' => true])]]]])]);
+
+        $this->artisan('chatbot:evaluasi', ['--sistem' => 'A', '--run' => 1, '--jenis' => 'poli_tidak_ada'])->assertSuccessful();
+        $this->assertDatabaseCount('hasil_uji', 40);
+        $this->assertSame(['poli_tidak_ada'], HasilUji::with('skenario')->get()->pluck('skenario.jenis_constraint')->unique()->values()->all());
+
+        HasilUji::query()->update(['benar' => false]);
+        $this->artisan('chatbot:nilai-ulang')->assertSuccessful();
+        $this->assertSame(HasilUji::with('skenario')->get()->where('skenario.harus_tolak', true)->count(), HasilUji::where('benar', true)->count());
+
+        $this->artisan('chatbot:detail', ['--jenis' => 'poli_tidak_ada'])->assertSuccessful();
+        $this->artisan('chatbot:laporan')->assertSuccessful();
+    }
+
     public function test_mcnemar_eksak(): void
     {
         // b=10, c=2 -> p = 2 * (C(12,0)+C(12,1)+C(12,2)) / 2^12 = 158/4096
@@ -229,7 +332,7 @@ class ChatbotTest extends TestCase
     public function test_llm_tidak_bisa_dihubungi_memberi_pesan_yang_jelas(): void
     {
         config(['app.debug' => true]);
-        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('Connection refused'));
+        Http::fake(fn () => throw new ConnectionException('Connection refused'));
         $pasien = User::create(['nama' => 'Uji', 'email' => 'uji3@test', 'password' => 'rahasia', 'role' => 'pasien']);
 
         foreach (['A', 'B'] as $sistem) {

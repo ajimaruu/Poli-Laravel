@@ -26,7 +26,9 @@ class SlotNormalizer
 
     private ?Collection $dokter = null;
 
-    public function normalisasi(array $ekstrak, CarbonInterface $acuan): array
+    // $pesan (opsional) = teks asli pasien. Jika diberikan, slot poli dari LLM dicocokkan
+    // ulang dengan kata-kata pasien (lihat sesuaikanPoliDenganPesan).
+    public function normalisasi(array $ekstrak, CarbonInterface $acuan, ?string $pesan = null): array
     {
         $slot = [
             'intent' => (string) ($ekstrak['intent'] ?? 'cari_jadwal'),
@@ -59,6 +61,10 @@ class SlotNormalizer
             } else {
                 $slot['dokter_tidak_dikenal'] = $teks;
             }
+        }
+
+        if ($pesan !== null) {
+            $slot = $this->sesuaikanPoliDenganPesan($slot, $pesan);
         }
 
         $slot['hari'] = $this->hari($this->teks($ekstrak['hari'] ?? null), $acuan);
@@ -170,6 +176,72 @@ class SlotNormalizer
 
     // ---------- poli & dokter ----------
 
+    // Kata yang biasa muncul setelah nama poli dalam pertanyaan, bukan bagian nama poli
+    private const BUKAN_NAMA_POLI = [
+        'ada', 'ad', 'apa', 'nggak', 'ngga', 'gak', 'ga', 'gk', 'g', 'tidak', 'hari', 'besok', 'besuk', 'lusa',
+        'buka', 'yang', 'yg', 'di', 'ke', 'kak', 'min', 'dong', 'ya', 'masih', 'msh', 'pagi', 'siang', 'sore',
+        'malam', 'jam', 'udah', 'udh', 'sudah', 'bisa', 'bs', 'kapan', 'kpn', 'setelah', 'sebelum', 'jadwal',
+        'ini', 'itu', 'dokter', 'dktr', 'dr', 'praktik', 'praktek', 'kuota', 'full', 'penuh', 'senin', 'selasa',
+        'rabu', 'kamis', 'jumat', 'sabtu', 'minggu', 'mau', 'mo', 'periksa', 'daftar', 'sekarang', 'kah',
+    ];
+
+    // PENCOCOKAN SLOT POLI DENGAN TEKS ASLI PASIEN (bagian validasi berbasis data Sistem B)
+    // LLM pengurai diberi daftar poli, sehingga kadang "membantu" dengan mengganti poli yang
+    // tidak ada (misal "poli paru") menjadi poli yang ada dan mirip. Akibatnya Sistem B
+    // merekomendasikan jadwal padahal seharusnya menolak. Aturan di sini deterministik:
+    //   1. Pasien menyebut poli yang ADA di database -> pakai poli itu.
+    //   2. Pasien menyebut "poli <nama>" dan nama itu TIDAK ADA -> poli_tidak_dikenal,
+    //      walaupun LLM memetakannya ke poli lain.
+    //   3. Pasien tidak menyebut poli -> hasil LLM dipakai apa adanya.
+    public function sesuaikanPoliDenganPesan(array $slot, string $pesan): array
+    {
+        $sebutan = $this->sebutanPoli($pesan);
+
+        $ada = collect($sebutan)->first(fn ($x) => $x['poli'] !== null);
+        if ($ada) {
+            $slot['poli_id'] = $ada['poli']->id;
+            $slot['poli_nama'] = $ada['poli']->nama_poli;
+            $slot['poli_tidak_dikenal'] = null;
+
+            return $slot;
+        }
+
+        $tidakAda = collect($sebutan)->first(fn ($x) => $x['tegas']);
+        if ($tidakAda) {
+            $slot['poli_tidak_dikenal'] = $slot['poli_id'] ? $tidakAda['teks'] : ($slot['poli_tidak_dikenal'] ?? $tidakAda['teks']);
+            $slot['poli_id'] = null;
+            $slot['poli_nama'] = null;
+        }
+
+        return $slot;
+    }
+
+    // Cari sebutan poli di pesan pasien.
+    // tegas = diawali kata "poli"/"pli"/"poliklinik" (pasti nama poli, boleh dinyatakan tidak ada).
+    // Sebutan lain ("dokter umum", "praktik anak", "spesialis anak") hanya dipakai jika cocok
+    // dengan poli yang ada, karena "dokter X" bisa juga nama dokter.
+    public function sebutanPoli(string $pesan): array
+    {
+        $t = Str::lower($pesan);
+        preg_match_all('/\b(poli(?:klinik)?|pli|dokter|dktr|dr|spesialis|praktik|praktek)\.?\s+([a-z]+)(?:\s+([a-z]+))?/u', $t, $m, PREG_SET_ORDER);
+
+        $hasil = [];
+        foreach ($m as $x) {
+            $tegas = in_array($x[1], ['poli', 'poliklinik', 'pli'], true);
+            $kata1 = $x[2];
+            $kata2 = $x[3] ?? null;
+            if (in_array($kata1, self::BUKAN_NAMA_POLI, true)) {
+                continue;
+            }
+            $dua = $kata2 && ! in_array($kata2, self::BUKAN_NAMA_POLI, true) ? "{$kata1} {$kata2}" : null;
+
+            $poli = ($dua ? $this->cariPoli($dua) : null) ?? $this->cariPoli($kata1);
+            $hasil[] = ['teks' => $dua ?? $kata1, 'poli' => $poli, 'tegas' => $tegas];
+        }
+
+        return $hasil;
+    }
+
     public function cariPoli(string $teks): ?Poli
     {
         $cari = self::sederhanakanPoli($teks);
@@ -177,16 +249,45 @@ class SlotNormalizer
             return null;
         }
 
-        $kandidat = $this->daftarPoli()->filter(function (Poli $p) use ($cari) {
+        $sinonim = config('chatbot.sinonim_poli', []);
+
+        $kandidat = $this->daftarPoli()->filter(function (Poli $p) use ($cari, $sinonim) {
             $nama = self::sederhanakanPoli($p->nama_poli);
 
             return $nama === $cari
                 || str_contains($nama, $cari) && mb_strlen($cari) >= 4
                 || str_contains($cari, $nama)
-                || levenshtein($nama, $cari) <= (mb_strlen($nama) >= 6 ? 2 : 1);
+                || levenshtein($nama, $cari) <= (mb_strlen($nama) >= 6 ? 2 : 1)
+                || self::tokenCocok($cari, $nama)
+                || in_array($cari, array_map(fn ($s) => Str::lower($s), $sinonim[$p->nama_poli] ?? []), true);
         });
 
         return $kandidat->count() === 1 ? $kandidat->first() : null;
+    }
+
+    // Singkatan / typo per kata: "peny dalam" -> "penyakit dalam".
+    // Setiap kata yang dicari harus awalan (min. 4 huruf) atau beda 1 huruf (min. 4 huruf)
+    // dari salah satu kata nama poli.
+    private static function tokenCocok(string $cari, string $nama): bool
+    {
+        $tokenNama = explode(' ', $nama);
+        foreach (explode(' ', $cari) as $c) {
+            if (mb_strlen($c) < 4) {
+                return false;
+            }
+            $cocok = false;
+            foreach ($tokenNama as $n) {
+                if (str_starts_with($n, $c) || levenshtein($c, $n) <= 1) {
+                    $cocok = true;
+                    break;
+                }
+            }
+            if (! $cocok) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function cariDokter(string $teks): ?User
@@ -238,7 +339,7 @@ class SlotNormalizer
     public static function sederhanakanPoli(string $nama): string
     {
         $t = Str::lower(trim($nama));
-        $t = preg_replace('/\bpoli(klinik)?\b/u', '', $t);
+        $t = preg_replace('/\b(poli(klinik)?|pli)\b/u', '', $t);
 
         return trim(preg_replace('/\s+/', ' ', $t));
     }

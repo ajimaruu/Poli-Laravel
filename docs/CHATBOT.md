@@ -28,11 +28,25 @@ Cocok untuk pengujian 240 skenario x 3 run x 2 sistem (sekitar 2.000 sampai 2.50
    CHATBOT_LLM_MODEL=llama3.1:8b
    ```
 
-### Alternatif: Groq atau Gemini (gratis, tetapi batas request harian kecil)
+### Alternatif: Gemini atau Groq (gratis, tetapi ada batas request)
 
-Cocok untuk demo, bukan untuk pengujian penuh. Ambil API key di https://console.groq.com/keys
-atau https://aistudio.google.com/apikey, lalu salin contoh konfigurasi dari `.env.example`.
-Jangan pernah commit API key.
+Evaluasi penuh A+B (240 skenario x 3 run) butuh sekitar 2.000 sampai 2.500 panggilan LLM
+(A = 1 panggilan per pertanyaan, B = 2 sampai 3).
+
+| | Gemini (Flash-Lite) | Groq |
+|---|---|---|
+| API key | https://aistudio.google.com/apikey | https://console.groq.com/keys |
+| Batas gratis | per menit dan per hari, lihat https://aistudio.google.com/rate-limit | sekitar 10 request/menit dan 100 request/hari per model (cek di console.groq.com/settings/limits) |
+| Llama 3.1 8B | tidak ada | sudah dihentikan 16 Agustus 2026 (pengganti: `openai/gpt-oss-20b`) |
+
+1. Salin contoh konfigurasi dari `.env.example` ke `.env`, isi API key, dan isi `CHATBOT_LLM_RPM`
+   sedikit di bawah batas per menit provider. Jangan pernah commit API key.
+2. Cek koneksi dan nama model: `php artisan chatbot:cek-llm`.
+3. Jalankan evaluasi seperti biasa. Hasil disimpan **per model**, jadi hasil Ollama tidak tertimpa.
+   Jika batas harian habis, evaluasi berhenti dengan rapi; jalankan perintah yang sama besoknya untuk melanjutkan.
+4. Laporan memakai model di `.env`; untuk model lain: `php artisan chatbot:laporan --model=llama3.1:8b`.
+
+Ganti model = ganti kondisi eksperimen: jalankan A **dan** B dengan model yang sama, dan tulis nama modelnya di laporan.
 
 ## 2. Siapkan database
 

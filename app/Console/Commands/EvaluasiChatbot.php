@@ -65,7 +65,7 @@ class EvaluasiChatbot extends Command
             }
 
             if ($this->option('ulang')) {
-                HasilUji::where('sistem', $sistem)->whereIn('id_skenario', $skenario->pluck('id'))->delete();
+                HasilUji::where('sistem', $sistem)->where('model', $llm->model())->whereIn('id_skenario', $skenario->pluck('id'))->delete();
             }
 
             $chatbot = $sistem === 'A' ? app(BaselineChatbot::class) : app(ValidatedChatbot::class);
@@ -77,18 +77,29 @@ class EvaluasiChatbot extends Command
 
             for ($run = 1; $run <= $jumlahRun; $run++) {
                 foreach ($skenario as $s) {
-                    $ada = HasilUji::where(['id_skenario' => $s->id, 'sistem' => $sistem, 'run_ke' => $run])->exists();
-                    if ($ada) {
+                    // Hasil disimpan per model. Hasil yang gagal karena error (koneksi, rate limit)
+                    // diulang otomatis saat perintah dijalankan lagi.
+                    $lama = HasilUji::where(['id_skenario' => $s->id, 'sistem' => $sistem, 'run_ke' => $run, 'model' => $llm->model()])->first();
+                    if ($lama && ! $lama->error) {
                         $bar->advance();
 
                         continue;
                     }
+                    $lama?->delete();
 
                     $acuan = Carbon::parse($s->tanggal_acuan->format('Y-m-d').' 08:00', config('chatbot.timezone'));
                     $error = null;
                     try {
                         $r = $chatbot->jawab($s->pertanyaan, $acuan);
                         $error = $r->debug['error'] ?? null;
+                        if ($r->debug['batas_habis'] ?? false) {
+                            $bar->clear();
+                            $this->newLine();
+                            $this->warn('Berhenti: '.$error);
+                            $this->warn('Hasil yang sudah selesai tersimpan. Jalankan lagi perintah yang SAMA (tanpa --ulang) setelah batas request pulih untuk melanjutkan.');
+
+                            return self::FAILURE;
+                        }
                     } catch (Throwable $e) {
                         $r = new ChatResult($sistem, '');
                         $error = $e->getMessage();

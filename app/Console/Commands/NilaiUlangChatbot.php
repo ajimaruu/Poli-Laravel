@@ -16,7 +16,8 @@ class NilaiUlangChatbot extends Command
 {
     protected $signature = 'chatbot:nilai-ulang
         {--sistem=A,B : A, B, atau A,B}
-        {--jenis= : Hanya jenis constraint ini (pisahkan koma)}';
+        {--jenis= : Hanya jenis constraint ini (pisahkan koma)}
+        {--model= : Hanya hasil model ini (default: semua model)}';
 
     protected $description = 'Nilai ulang hasil evaluasi yang tersimpan dengan aturan penilaian terbaru (tanpa LLM)';
 
@@ -25,6 +26,9 @@ class NilaiUlangChatbot extends Command
         $sistem = array_filter(array_map('trim', explode(',', strtoupper($this->option('sistem')))));
 
         $query = HasilUji::with('skenario')->whereIn('sistem', $sistem);
+        if ($model = $this->option('model')) {
+            $query->where('model', $model);
+        }
         if ($jenis = $this->option('jenis')) {
             $query->whereHas('skenario', fn ($q) => $q->whereIn('jenis_constraint', array_map('trim', explode(',', $jenis))));
         }

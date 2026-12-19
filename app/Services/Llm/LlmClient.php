@@ -16,6 +16,9 @@ class LlmClient
     // Jumlah panggilan sejak reset (untuk mencatat berapa kali LLM dipanggil per jawaban)
     private int $jumlahPanggilan = 0;
 
+    // Waktu (microtime) panggilan terakhir, untuk membatasi request per menit
+    private static float $terakhir = 0.0;
+
     public function model(): string
     {
         return (string) config('chatbot.llm.model');
@@ -63,6 +66,9 @@ class LlmClient
 
         for ($percobaan = 0; ; $percobaan++) {
             $this->jumlahPanggilan++;
+            if (! $diWeb) {
+                $this->aturKecepatan();
+            }
 
             try {
                 $res = Http::withToken((string) config('chatbot.llm.api_key'))
@@ -88,22 +94,45 @@ class LlmClient
                 return $isi;
             }
 
-            // Rate limit atau gangguan server -> tunggu lalu coba lagi
-            if (($res->status() === 429 || $res->serverError()) && $percobaan < $maksRetry) {
+            // Rate limit atau gangguan server -> tunggu lalu coba lagi.
+            // Kalau provider meminta menunggu terlalu lama (batas harian), jangan ditunggu.
+            $tungguLama = (int) ($res->header('Retry-After') ?: 0) > (int) config('chatbot.llm.maks_tunggu');
+            if (($res->status() === 429 || $res->serverError()) && $percobaan < $maksRetry && ! $tungguLama) {
                 $this->tunggu($percobaan, $res);
 
                 continue;
+            }
+
+            if ($res->status() === 429) {
+                throw new BatasRequestHabis('Batas request LLM habis (HTTP 429'
+                    .($res->header('Retry-After') ? ', coba lagi setelah '.$res->header('Retry-After').' detik' : '').'): '
+                    .mb_substr($res->body(), 0, 300));
             }
 
             throw new RuntimeException("LLM error HTTP {$res->status()}: ".mb_substr($res->body(), 0, 300));
         }
     }
 
+    // Jaga jarak antar panggilan sesuai CHATBOT_LLM_RPM (0 = tanpa batas, misalnya Ollama)
+    private function aturKecepatan(): void
+    {
+        $rpm = (int) config('chatbot.llm.rpm');
+        if ($rpm <= 0 || app()->runningUnitTests()) {
+            return;
+        }
+        $jarak = 60 / $rpm;
+        $sisa = self::$terakhir + $jarak - microtime(true);
+        if ($sisa > 0) {
+            usleep((int) ($sisa * 1e6));
+        }
+        self::$terakhir = microtime(true);
+    }
+
     private function tunggu(int $percobaan, ?Response $res): void
     {
         $detik = (int) ($res?->header('Retry-After') ?: 0);
         if ($detik <= 0) {
-            $detik = min(60, 2 ** ($percobaan + 1)); // 2, 4, 8, 16, 32, 60 detik
+            $detik = min(60, 2 ** ($percobaan + 2)); // 4, 8, 16, 32, 60, 60 detik
         }
 
         if (! app()->runningUnitTests()) {

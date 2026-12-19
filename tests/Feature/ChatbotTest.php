@@ -265,6 +265,33 @@ class ChatbotTest extends TestCase
         $this->artisan('chatbot:laporan')->assertSuccessful();
     }
 
+    public function test_evaluasi_berhenti_rapi_saat_batas_request_habis_dan_bisa_dilanjutkan(): void
+    {
+        Artisan::call('chatbot:impor-skenario', ['file' => base_path('database/data/skenario_contoh.csv')]);
+        config(['chatbot.llm.model' => 'model-gratis']);
+        $ok = ['choices' => [['message' => ['content' => json_encode(['jawaban' => 'Maaf Kak, tidak tersedia.', 'rekomendasi' => [], 'alternatif' => [], 'tidak_tersedia' => true])]]]];
+
+        // 2 jawaban berhasil, lalu provider menolak dengan batas harian (Retry-After 1 jam)
+        // (setelah itu provider pulih lagi)
+        Http::fake(['*' => Http::sequence()->push($ok)->push($ok)->push(['error' => 'daily limit'], 429, ['Retry-After' => '3600'])->whenEmpty(Http::response($ok))]);
+        $this->artisan('chatbot:evaluasi', ['--sistem' => 'A', '--run' => 1, '--limit' => 4])->assertFailed();
+        $this->assertDatabaseCount('hasil_uji', 2);
+        $idLama = \App\Models\HasilUji::pluck('id')->all();
+
+        // Dilanjutkan: hanya 2 skenario sisanya yang dijalankan
+        $this->artisan('chatbot:evaluasi', ['--sistem' => 'A', '--run' => 1, '--limit' => 4])->assertSuccessful();
+        $this->assertDatabaseCount('hasil_uji', 4);
+        $this->assertSame($idLama, \App\Models\HasilUji::whereIn('id', $idLama)->pluck('id')->all()); // tidak diulang
+        $this->assertSame(0, \App\Models\HasilUji::whereNotNull('error')->count());
+
+        // Model lain disimpan terpisah, tidak menimpa / tidak dilewati
+        config(['chatbot.llm.model' => 'llama3.1:8b']);
+        $this->artisan('chatbot:evaluasi', ['--sistem' => 'A', '--run' => 1, '--limit' => 4])->assertSuccessful();
+        $this->assertDatabaseCount('hasil_uji', 8);
+        $this->artisan('chatbot:laporan', ['--model' => 'model-gratis'])->assertSuccessful();
+        $this->artisan('chatbot:laporan', ['--model' => 'tidak-ada'])->assertFailed();
+    }
+
     public function test_mcnemar_eksak(): void
     {
         // b=10, c=2 -> p = 2 * (C(12,0)+C(12,1)+C(12,2)) / 2^12 = 158/4096

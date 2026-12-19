@@ -14,17 +14,19 @@ use Illuminate\Support\Facades\Storage;
 // Juga menyimpan CSV per skenario ke storage/app/private/chatbot/ untuk diolah di Excel/Python.
 class LaporanChatbot extends Command
 {
-    protected $signature = 'chatbot:laporan {--alpha=0.05}';
+    protected $signature = 'chatbot:laporan {--alpha=0.05} {--model= : Model yang dilaporkan (default: CHATBOT_LLM_MODEL di .env)}';
 
     protected $description = 'Ringkasan metrik Sistem A vs Sistem B dan uji McNemar';
 
     public function handle(): int
     {
         $skenario = SkenarioUji::orderBy('kode')->get()->keyBy('id');
-        $hasil = HasilUji::all()->groupBy(['sistem', 'id_skenario']);
+        $model = $this->option('model') ?: (string) config('chatbot.llm.model');
+        $hasil = HasilUji::where('model', $model)->get()->groupBy(['sistem', 'id_skenario']);
 
         if ($hasil->isEmpty()) {
-            $this->error('Belum ada hasil. Jalankan chatbot:evaluasi dulu.');
+            $ada = HasilUji::distinct()->pluck('model')->implode(', ');
+            $this->error("Belum ada hasil untuk model {$model}.".($ada ? " Model yang punya hasil: {$ada}. Pakai --model=..." : ' Jalankan chatbot:evaluasi dulu.'));
 
             return self::FAILURE;
         }
@@ -66,7 +68,6 @@ class LaporanChatbot extends Command
             ['Skenario berubah antar run', $hitung('A', 'berubah'), $hitung('B', 'berubah')],
         ]);
 
-        $model = collect($mayoritas)->flatten(1)->pluck('model')->unique()->implode(', ');
         $this->line("Model: {$model}");
 
         // McNemar (hanya skenario yang punya hasil A dan B)
@@ -123,9 +124,10 @@ class LaporanChatbot extends Command
             ], escape: '\\');
         }
         rewind($csv);
-        Storage::put('chatbot/hasil_per_skenario.csv', stream_get_contents($csv));
+        $namaCsv = 'chatbot/hasil_per_skenario_'.preg_replace('/[^A-Za-z0-9.-]+/', '-', $model).'.csv';
+        Storage::put($namaCsv, stream_get_contents($csv));
         fclose($csv);
-        $this->info('CSV per skenario: '.Storage::path('chatbot/hasil_per_skenario.csv'));
+        $this->info('CSV per skenario: '.Storage::path($namaCsv));
 
         return self::SUCCESS;
     }

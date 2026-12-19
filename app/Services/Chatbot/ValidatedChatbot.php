@@ -2,6 +2,7 @@
 
 namespace App\Services\Chatbot;
 
+use App\Services\Llm\BatasRequestHabis;
 use App\Services\Llm\LlmClient;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -37,6 +38,7 @@ class ValidatedChatbot implements Chatbot
         } catch (Throwable $e) {
             report($e);
             $debug['error'] = $e->getMessage();
+            $debug['batas_habis'] = $e instanceof BatasRequestHabis;
             $hasil = new ChatResult('B', 'Maaf, chatbot sedang mengalami gangguan. Silakan coba lagi atau daftar lewat menu Daftar Poli.');
         }
 

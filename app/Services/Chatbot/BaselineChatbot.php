@@ -2,6 +2,7 @@
 
 namespace App\Services\Chatbot;
 
+use App\Services\Llm\BatasRequestHabis;
 use App\Services\Llm\LlmClient;
 use Carbon\CarbonInterface;
 use Throwable;
@@ -52,6 +53,7 @@ PROMPT;
             report($e);
             $out = ['jawaban' => 'Maaf, chatbot sedang mengalami gangguan. Silakan coba lagi.', 'rekomendasi' => [], 'alternatif' => [], 'tidak_tersedia' => false];
             $debug['error'] = $e->getMessage();
+            $debug['batas_habis'] = $e instanceof BatasRequestHabis;
         }
 
         return new ChatResult(

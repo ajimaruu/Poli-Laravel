@@ -16,7 +16,8 @@ class DetailChatbot extends Command
         {--sistem=A,B : A, B, atau A,B}
         {--jenis= : Hanya jenis constraint ini (pisahkan koma)}
         {--kode= : Hanya kode skenario ini (pisahkan koma)}
-        {--salah : Hanya hasil yang salah (benar = 0)}';
+        {--salah : Hanya hasil yang salah (benar = 0)}
+        {--model= : Hanya hasil model ini (default: semua model)}';
 
     protected $description = 'Ekspor detail jawaban per skenario per run ke CSV';
 
@@ -24,6 +25,9 @@ class DetailChatbot extends Command
     {
         $sistem = array_filter(array_map('trim', explode(',', strtoupper($this->option('sistem')))));
         $query = HasilUji::with('skenario')->whereIn('sistem', $sistem);
+        if ($model = $this->option('model')) {
+            $query->where('model', $model);
+        }
         $daftar = fn ($o) => array_map('trim', explode(',', $o));
         if ($jenis = $this->option('jenis')) {
             $query->whereHas('skenario', fn ($q) => $q->whereIn('jenis_constraint', $daftar($jenis)));
@@ -34,7 +38,7 @@ class DetailChatbot extends Command
         if ($this->option('salah')) {
             $query->where('benar', false);
         }
-        $hasil = $query->get()->sortBy(fn ($h) => $h->skenario->kode.$h->sistem.$h->run_ke);
+        $hasil = $query->get()->sortBy(fn ($h) => $h->model.$h->skenario->kode.$h->sistem.$h->run_ke);
 
         if ($hasil->isEmpty()) {
             $this->error('Tidak ada hasil yang cocok.');
@@ -44,7 +48,7 @@ class DetailChatbot extends Command
 
         $id = fn ($items) => collect($items ?? [])->map(fn ($x) => $x['jadwal_id'] ?? 'fiktif')->implode(' ');
         $csv = fopen('php://temp', 'w+');
-        fputcsv($csv, ['kode', 'jenis_constraint', 'tingkat', 'pertanyaan', 'harus_tolak', 'kunci_ids', 'sistem', 'run',
+        fputcsv($csv, ['kode', 'jenis_constraint', 'tingkat', 'pertanyaan', 'harus_tolak', 'kunci_ids', 'model', 'sistem', 'run',
             'benar', 'constraint_ok', 'sesuai_db', 'tolak_benar', 'tidak_tersedia', 'rekomendasi_ids', 'alternatif_ids',
             'jawaban', 'catatan_penilaian', 'slot_poli_b', 'koreksi_poli_b', 'error'], escape: '\\');
         foreach ($hasil as $h) {
@@ -52,7 +56,7 @@ class DetailChatbot extends Command
             $slot = $h->debug['slot'] ?? null;
             fputcsv($csv, [
                 $s->kode, $s->jenis_constraint, $s->tingkat, $s->pertanyaan, (int) $s->harus_tolak,
-                implode(' ', $s->kunci_jadwal_ids ?? []), $h->sistem, $h->run_ke,
+                implode(' ', $s->kunci_jadwal_ids ?? []), $h->model, $h->sistem, $h->run_ke,
                 (int) $h->benar, (int) $h->constraint_ok, (int) $h->sesuai_db,
                 $h->tolak_benar === null ? '' : (int) $h->tolak_benar, (int) $h->tidak_tersedia,
                 $id($h->rekomendasi), $id($h->alternatif), $h->jawaban,

@@ -27,6 +27,14 @@ return [
         // Berapa kali mencoba ulang saat kena rate limit (HTTP 429) atau error server (5xx)
         'max_retry' => (int) env('CHATBOT_LLM_MAX_RETRY', 5),
         'max_retry_web' => (int) env('CHATBOT_LLM_MAX_RETRY_WEB', 1),
+
+        // Batas request per menit (free tier Groq/Gemini). 0 = tanpa batas (Ollama).
+        // Hanya dipakai di perintah artisan (evaluasi), bukan di widget.
+        'rpm' => (int) env('CHATBOT_LLM_RPM', 0),
+
+        // Jika HTTP 429 meminta menunggu lebih lama dari ini (detik), anggap batas harian habis:
+        // evaluasi berhenti dan bisa dilanjutkan nanti.
+        'maks_tunggu' => (int) env('CHATBOT_LLM_MAKS_TUNGGU', 120),
     ],
 
     // Sistem default di widget: 'B' (dengan validasi) atau 'A' (baseline)

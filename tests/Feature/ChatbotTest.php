@@ -189,6 +189,16 @@ class ChatbotTest extends TestCase
         $this->assertStringContainsString('Poli Rehabilitasi Medik belum tersedia', $r->jawaban);
     }
 
+    public function test_sistem_b_menolak_poli_tidak_ada_walau_llm_menganggap_di_luar_topik(): void
+    {
+        $this->llm(['intent' => 'di_luar_topik', 'poli' => 'psikologi']);
+
+        $r = app(ValidatedChatbot::class)->jawab('Di klinik ini ada poli psikologi?', $this->kamis);
+
+        $this->assertTrue($r->tidakTersedia);
+        $this->assertStringContainsString('Poli Psikologi belum tersedia', $r->jawaban);
+    }
+
     public function test_cek_pesan_tidak_mengubah_poli_yang_benar(): void
     {
         $n = app(SlotNormalizer::class);

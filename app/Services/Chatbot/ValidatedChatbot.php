@@ -186,11 +186,13 @@ PROMPT;
                 "Maaf Kak, dokter dengan nama \"{$slot['dokter_tidak_dikenal']}\" tidak ada di klinik ini. Poli yang tersedia: {$daftarPoli}. Mau saya carikan jadwal di salah satu poli?",
                 tidakTersedia: true, lolosValidasi: true),
 
-            $slot['intent'] === 'sapaan' => new ChatResult('B',
+            // Sapaan / di luar topik hanya jika pasien tidak menyebut poli atau dokter yang ada.
+            // ("ada poli anak?" kadang diberi intent sapaan/di_luar_topik oleh LLM.)
+            $slot['intent'] === 'sapaan' && ! $slot['poli_id'] && ! $slot['dokter_id'] => new ChatResult('B',
                 "Halo Kak! Saya asisten pendaftaran poliklinik. Saya bisa bantu mencari jadwal dokter, cek kuota, dan mendaftarkan Kakak. Poli yang tersedia: {$daftarPoli}. Mau periksa ke poli apa dan hari apa?",
                 lolosValidasi: true),
 
-            $slot['intent'] === 'di_luar_topik' => new ChatResult('B',
+            $slot['intent'] === 'di_luar_topik' && ! $slot['poli_id'] && ! $slot['dokter_id'] => new ChatResult('B',
                 'Maaf Kak, saya hanya bisa membantu pendaftaran dan jadwal poliklinik. Untuk pertanyaan kesehatan atau obat, silakan konsultasikan langsung dengan dokter saat pemeriksaan. Mau saya carikan jadwal dokternya?',
                 lolosValidasi: true),
 

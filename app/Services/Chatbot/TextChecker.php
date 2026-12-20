@@ -45,7 +45,7 @@ class TextChecker
                 || in_array(strtok($lower, ' '), $abaikanKata1, true)) {
                 continue;
             }
-            if (in_array($lower, ['yang', 'ini', 'itu', 'tersebut', 'tujuan', 'lain', 'mana'], true)) {
+            if (in_array($lower, ['yang', 'ini', 'itu', 'tersebut', 'tujuan', 'lain', 'mana', 'apa', 'apakah', 'saja', 'dan'], true)) {
                 continue;
             }
             if (! $this->normalizer->cariPoli($nama) && ! $this->normalizer->cariPoli(strtok($nama, ' '))) {

@@ -199,6 +199,35 @@ class ChatbotTest extends TestCase
         $this->assertStringContainsString('Poli Psikologi belum tersedia', $r->jawaban);
     }
 
+    public function test_sistem_b_menjawab_jadwal_poli_yang_ada_walau_llm_menganggap_di_luar_topik(): void
+    {
+        $andi = $this->jadwal('andi@poli.test', 'Jumat');
+        $sinta = $this->jadwal('sinta@poli.test', 'Sabtu');
+        $lengkap = ['jawaban' => 'Ada Kak: dr. Andi Wijaya Jumat 08.00-12.00 dan dr. Sinta Dewi Sabtu 08.00-11.00.', 'rekomendasi_ids' => [$andi, $sinta], 'alternatif_ids' => [], 'tidak_tersedia' => false];
+        $this->llm(['intent' => 'di_luar_topik', 'poli' => null], $lengkap);
+
+        $r = app(ValidatedChatbot::class)->jawab('ad poli anakk gk min', $this->kamis);
+
+        $this->assertFalse($r->tidakTersedia);
+        $this->assertEqualsCanonicalizing([$andi, $sinta], array_column($r->rekomendasi, 'jadwal_id'));
+    }
+
+    public function test_sistem_b_menolak_jawaban_yang_tidak_lengkap(): void
+    {
+        $andi = $this->jadwal('andi@poli.test', 'Jumat');
+        $sinta = $this->jadwal('sinta@poli.test', 'Sabtu');
+        // LLM hanya menjawab "Ya, ada" dengan satu jadwal, dua kali -> fallback dari database
+        $singkat = ['jawaban' => 'Ya, ada poli anak.', 'rekomendasi_ids' => [$sinta], 'alternatif_ids' => [], 'tidak_tersedia' => false];
+        $this->llm(['intent' => 'cek_poli', 'poli' => 'Poli Anak'], $singkat, $singkat);
+
+        $r = app(ValidatedChatbot::class)->jawab('Di klinik ini ada poli anak?', $this->kamis);
+
+        $this->assertFalse($r->lolosValidasi);
+        $this->assertEqualsCanonicalizing([$andi, $sinta], array_column($r->rekomendasi, 'jadwal_id'));
+        $this->assertStringContainsString('Andi Wijaya', $r->jawaban);
+        $this->assertStringContainsString('Sinta Dewi', $r->jawaban);
+    }
+
     public function test_cek_pesan_tidak_mengubah_poli_yang_benar(): void
     {
         $n = app(SlotNormalizer::class);
@@ -286,13 +315,13 @@ class ChatbotTest extends TestCase
         Http::fake(['*' => Http::sequence()->push($ok)->push($ok)->push(['error' => 'daily limit'], 429, ['Retry-After' => '3600'])->whenEmpty(Http::response($ok))]);
         $this->artisan('chatbot:evaluasi', ['--sistem' => 'A', '--run' => 1, '--limit' => 4])->assertFailed();
         $this->assertDatabaseCount('hasil_uji', 2);
-        $idLama = \App\Models\HasilUji::pluck('id')->all();
+        $idLama = HasilUji::pluck('id')->all();
 
         // Dilanjutkan: hanya 2 skenario sisanya yang dijalankan
         $this->artisan('chatbot:evaluasi', ['--sistem' => 'A', '--run' => 1, '--limit' => 4])->assertSuccessful();
         $this->assertDatabaseCount('hasil_uji', 4);
-        $this->assertSame($idLama, \App\Models\HasilUji::whereIn('id', $idLama)->pluck('id')->all()); // tidak diulang
-        $this->assertSame(0, \App\Models\HasilUji::whereNotNull('error')->count());
+        $this->assertSame($idLama, HasilUji::whereIn('id', $idLama)->pluck('id')->all()); // tidak diulang
+        $this->assertSame(0, HasilUji::whereNotNull('error')->count());
 
         // Model lain disimpan terpisah, tidak menimpa / tidak dilewati
         config(['chatbot.llm.model' => 'llama3.1:8b']);

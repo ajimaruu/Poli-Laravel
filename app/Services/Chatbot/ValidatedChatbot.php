@@ -2,6 +2,7 @@
 
 namespace App\Services\Chatbot;
 
+use App\Services\Llm\BatasRequestHabis;
 use App\Services\Llm\LlmClient;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -9,7 +10,8 @@ use Throwable;
 
 // SISTEM B (USULAN): CHATBOT + MEKANISME VALIDASI BERBASIS DATA
 //   1. LLM ekstrak intent + slot dari pesan pasien      (IntentExtractor)
-//   2. Normalisasi slot ke data pasti                   (SlotNormalizer)
+//   2. Normalisasi slot ke data pasti + cocokkan poli   (SlotNormalizer)
+//      dengan kata-kata asli pasien
 //   3. Query kandidat jadwal + sisa kuota               (ScheduleRepository)
 //   4. LLM menyusun jawaban HANYA dari kandidat
 //   5. Validator mengecek tiap rekomendasi              (RecommendationValidator)
@@ -36,6 +38,7 @@ class ValidatedChatbot implements Chatbot
         } catch (Throwable $e) {
             report($e);
             $debug['error'] = $e->getMessage();
+            $debug['batas_habis'] = $e instanceof BatasRequestHabis;
             $hasil = new ChatResult('B', 'Maaf, chatbot sedang mengalami gangguan. Silakan coba lagi atau daftar lewat menu Daftar Poli.');
         }
 
@@ -51,8 +54,13 @@ class ValidatedChatbot implements Chatbot
         // 1-2. Ekstrak + normalisasi
         $ekstrak = $this->extractor->ekstrak($pesan, $acuan);
         $debug['ekstrak'] = $ekstrak['mentah'];
-        $slot = $this->normalizer->normalisasi($ekstrak['data'], $acuan);
+        $slot = $this->normalizer->normalisasi($ekstrak['data'], $acuan, $pesan);
         $debug['slot'] = $slot;
+        $slotLlm = $this->normalizer->normalisasi($ekstrak['data'], $acuan);
+        if ($slotLlm['poli_id'] !== $slot['poli_id'] || $slotLlm['poli_tidak_dikenal'] !== $slot['poli_tidak_dikenal']) {
+            // Dicatat untuk analisis: poli dari LLM dikoreksi oleh kata-kata pasien
+            $debug['koreksi_poli'] = ['dari_llm' => $slotLlm['poli_nama'] ?? $slotLlm['poli_tidak_dikenal'], 'dari_pesan' => $slot['poli_nama'] ?? $slot['poli_tidak_dikenal']];
+        }
 
         // Kasus yang tidak butuh rekomendasi jadwal dijawab dengan template
         if ($template = $this->template($slot)) {
@@ -168,14 +176,8 @@ PROMPT;
         $daftarPoli = $this->normalizer->daftarPoli()->pluck('nama_poli')->implode(', ');
 
         return match (true) {
-            $slot['intent'] === 'sapaan' => new ChatResult('B',
-                "Halo Kak! Saya asisten pendaftaran poliklinik. Saya bisa bantu mencari jadwal dokter, cek kuota, dan mendaftarkan Kakak. Poli yang tersedia: {$daftarPoli}. Mau periksa ke poli apa dan hari apa?",
-                lolosValidasi: true),
-
-            $slot['intent'] === 'di_luar_topik' => new ChatResult('B',
-                'Maaf Kak, saya hanya bisa membantu pendaftaran dan jadwal poliklinik. Untuk pertanyaan kesehatan atau obat, silakan konsultasikan langsung dengan dokter saat pemeriksaan. Mau saya carikan jadwal dokternya?',
-                lolosValidasi: true),
-
+            // Pasien menyebut poli/dokter yang tidak ada: selalu ditolak dengan jujur, apa pun
+            // intent dari LLM (LLM kadang menganggap "poli psikologi" sebagai di luar topik).
             $slot['poli_tidak_dikenal'] !== null => new ChatResult('B',
                 "Maaf Kak, {$this->sebutPoli($slot['poli_tidak_dikenal'])} belum tersedia di klinik ini. Poli yang tersedia: {$daftarPoli}. Ada yang bisa saya bantu carikan?",
                 tidakTersedia: true, lolosValidasi: true),
@@ -183,6 +185,16 @@ PROMPT;
             $slot['dokter_tidak_dikenal'] !== null => new ChatResult('B',
                 "Maaf Kak, dokter dengan nama \"{$slot['dokter_tidak_dikenal']}\" tidak ada di klinik ini. Poli yang tersedia: {$daftarPoli}. Mau saya carikan jadwal di salah satu poli?",
                 tidakTersedia: true, lolosValidasi: true),
+
+            // Sapaan / di luar topik hanya jika pasien tidak menyebut poli atau dokter yang ada.
+            // ("ada poli anak?" kadang diberi intent sapaan/di_luar_topik oleh LLM.)
+            $slot['intent'] === 'sapaan' && ! $slot['poli_id'] && ! $slot['dokter_id'] => new ChatResult('B',
+                "Halo Kak! Saya asisten pendaftaran poliklinik. Saya bisa bantu mencari jadwal dokter, cek kuota, dan mendaftarkan Kakak. Poli yang tersedia: {$daftarPoli}. Mau periksa ke poli apa dan hari apa?",
+                lolosValidasi: true),
+
+            $slot['intent'] === 'di_luar_topik' && ! $slot['poli_id'] && ! $slot['dokter_id'] => new ChatResult('B',
+                'Maaf Kak, saya hanya bisa membantu pendaftaran dan jadwal poliklinik. Untuk pertanyaan kesehatan atau obat, silakan konsultasikan langsung dengan dokter saat pemeriksaan. Mau saya carikan jadwal dokternya?',
+                lolosValidasi: true),
 
             ! $slot['poli_id'] && ! $slot['dokter_id'] && ! $slot['hari'] && ! $slot['jam_dari'] => new ChatResult('B',
                 "Boleh tahu Kakak mau periksa ke poli apa? Poli yang tersedia: {$daftarPoli}.",

@@ -10,6 +10,7 @@ namespace App\Services\Chatbot;
 //   4. Tidak menolak padahal ada jadwal tersedia, dan tidak merekomendasikan
 //      padahal tidak ada jadwal tersedia
 //   5. Teks jawaban tidak menyebut dokter, poli, atau jam yang tidak ada
+//   6. Rekomendasi lengkap (semua jadwal yang tersedia) dan disebut di teks jawaban
 class RecommendationValidator
 {
     public function __construct(
@@ -50,6 +51,23 @@ class RecommendationValidator
             }
             if ($j['sisa'] <= 0) {
                 $salah[] = "alternatif_kuota_penuh: {$j['dokter']} {$j['hari']}";
+            }
+        }
+
+        // Semua jadwal yang memenuhi permintaan harus direkomendasikan (prompt meminta
+        // "rekomendasikan JADWAL_TERSEDIA"), dan tiap dokter yang direkomendasikan harus
+        // disebut di teks jawaban (bukan hanya "Ya, ada").
+        $kurang = $kandidat['tersedia']->reject(fn ($j) => in_array($j['jadwal_id'], $draf['rekomendasi_ids'], true));
+        if ($draf['rekomendasi_ids'] !== [] && $kurang->isNotEmpty()) {
+            foreach ($kurang as $j) {
+                $salah[] = "rekomendasi_tidak_lengkap: {$j['dokter']} {$j['hari']} {$j['jam_mulai']}-{$j['jam_selesai']}";
+            }
+        }
+        $teksKecil = mb_strtolower($draf['jawaban']);
+        foreach ($disebut as $j) {
+            $token = SlotNormalizer::tokenNama($j['dokter']);
+            if ($token !== [] && ! collect($token)->contains(fn ($t) => str_contains($teksKecil, $t))) {
+                $salah[] = "jadwal_tidak_disebut_di_jawaban: {$j['dokter']}";
             }
         }
 

@@ -11,7 +11,7 @@ class HasilUji extends Model
     protected $fillable = [
         'id_skenario', 'sistem', 'run_ke', 'model', 'jawaban', 'rekomendasi', 'alternatif',
         'tidak_tersedia', 'benar', 'constraint_ok', 'sesuai_db', 'tolak_benar',
-        'catatan_penilaian', 'latency_ms', 'jumlah_panggilan_llm', 'jumlah_revisi', 'error',
+        'catatan_penilaian', 'latency_ms', 'jumlah_panggilan_llm', 'jumlah_revisi', 'error', 'debug',
     ];
 
     protected function casts(): array
@@ -20,6 +20,7 @@ class HasilUji extends Model
             'rekomendasi' => 'array',
             'alternatif' => 'array',
             'catatan_penilaian' => 'array',
+            'debug' => 'array',
             'tidak_tersedia' => 'boolean',
             'benar' => 'boolean',
             'constraint_ok' => 'boolean',

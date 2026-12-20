@@ -40,10 +40,12 @@ class TextChecker
         foreach (array_unique($m[1]) as $nama) {
             $lower = Str::lower($nama);
             $abaikan = array_map(fn ($x) => SlotNormalizer::sederhanakanPoli($x), $abaikanPoli);
-            if (in_array(SlotNormalizer::sederhanakanPoli($nama), $abaikan, true) || in_array(strtok($lower, ' '), $abaikan, true)) {
+            $abaikanKata1 = array_map(fn ($x) => strtok($x, ' '), $abaikan);
+            if (in_array(SlotNormalizer::sederhanakanPoli($nama), $abaikan, true) || in_array(strtok($lower, ' '), $abaikan, true)
+                || in_array(strtok($lower, ' '), $abaikanKata1, true)) {
                 continue;
             }
-            if (in_array($lower, ['yang', 'ini', 'itu', 'tersebut', 'tujuan', 'lain', 'mana'], true)) {
+            if (in_array($lower, ['yang', 'ini', 'itu', 'tersebut', 'tujuan', 'lain', 'mana', 'apa', 'apakah', 'saja', 'dan'], true)) {
                 continue;
             }
             if (! $this->normalizer->cariPoli($nama) && ! $this->normalizer->cariPoli(strtok($nama, ' '))) {

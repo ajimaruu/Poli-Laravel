@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
 use Throwable;
 
 // php artisan chatbot:evaluasi --sistem=A --run=3
+// php artisan chatbot:evaluasi --sistem=A,B --run=3 --jenis=poli_tidak_ada --ulang   (hanya satu jenis constraint)
 // Menjalankan semua skenario ke sistem yang dipilih dan menilainya otomatis.
 // Bisa dihentikan (Ctrl+C) lalu dilanjutkan: hasil yang sudah ada dilewati.
 // PENTING: jalankan pada database hasil seeder yang sama, dan jangan ada pendaftaran baru
@@ -24,7 +25,8 @@ class EvaluasiChatbot extends Command
         {--sistem=A,B : A, B, atau A,B}
         {--run=3 : Berapa kali tiap skenario dijalankan}
         {--limit= : Hanya N skenario pertama (untuk uji coba)}
-        {--kode= : Hanya skenario dengan kode ini}
+        {--kode= : Hanya skenario dengan kode ini (boleh beberapa, pisahkan koma: S161,S162)}
+        {--jenis= : Hanya jenis constraint ini (boleh beberapa, pisahkan koma: poli_tidak_ada,kuota)}
         {--jeda=0 : Jeda (milidetik) antar pertanyaan, untuk menghindari rate limit}
         {--ulang : Hapus hasil lama dan jalankan ulang}';
 
@@ -37,7 +39,10 @@ class EvaluasiChatbot extends Command
 
         $query = SkenarioUji::orderBy('kode');
         if ($kode = $this->option('kode')) {
-            $query->where('kode', $kode);
+            $query->whereIn('kode', array_map('trim', explode(',', $kode)));
+        }
+        if ($jenis = $this->option('jenis')) {
+            $query->whereIn('jenis_constraint', array_map('trim', explode(',', $jenis)));
         }
         if ($limit = $this->option('limit')) {
             $query->limit((int) $limit);
@@ -60,7 +65,7 @@ class EvaluasiChatbot extends Command
             }
 
             if ($this->option('ulang')) {
-                HasilUji::where('sistem', $sistem)->whereIn('id_skenario', $skenario->pluck('id'))->delete();
+                HasilUji::where('sistem', $sistem)->where('model', $llm->model())->whereIn('id_skenario', $skenario->pluck('id'))->delete();
             }
 
             $chatbot = $sistem === 'A' ? app(BaselineChatbot::class) : app(ValidatedChatbot::class);
@@ -72,18 +77,29 @@ class EvaluasiChatbot extends Command
 
             for ($run = 1; $run <= $jumlahRun; $run++) {
                 foreach ($skenario as $s) {
-                    $ada = HasilUji::where(['id_skenario' => $s->id, 'sistem' => $sistem, 'run_ke' => $run])->exists();
-                    if ($ada) {
+                    // Hasil disimpan per model. Hasil yang gagal karena error (koneksi, rate limit)
+                    // diulang otomatis saat perintah dijalankan lagi.
+                    $lama = HasilUji::where(['id_skenario' => $s->id, 'sistem' => $sistem, 'run_ke' => $run, 'model' => $llm->model()])->first();
+                    if ($lama && ! $lama->error) {
                         $bar->advance();
 
                         continue;
                     }
+                    $lama?->delete();
 
                     $acuan = Carbon::parse($s->tanggal_acuan->format('Y-m-d').' 08:00', config('chatbot.timezone'));
                     $error = null;
                     try {
                         $r = $chatbot->jawab($s->pertanyaan, $acuan);
                         $error = $r->debug['error'] ?? null;
+                        if ($r->debug['batas_habis'] ?? false) {
+                            $bar->clear();
+                            $this->newLine();
+                            $this->warn('Berhenti: '.$error);
+                            $this->warn('Hasil yang sudah selesai tersimpan. Jalankan lagi perintah yang SAMA (tanpa --ulang) setelah batas request pulih untuk melanjutkan.');
+
+                            return self::FAILURE;
+                        }
                     } catch (Throwable $e) {
                         $r = new ChatResult($sistem, '');
                         $error = $e->getMessage();
@@ -113,6 +129,7 @@ class EvaluasiChatbot extends Command
                         'jumlah_panggilan_llm' => $r->jumlahPanggilanLlm,
                         'jumlah_revisi' => $r->jumlahRevisi,
                         'error' => $error,
+                        'debug' => $r->debug,
                     ]);
 
                     $total++;

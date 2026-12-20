@@ -12,6 +12,7 @@ use App\Models\SkenarioUji;
 //                   semua alternatif aktif dan kuotanya ada
 //   sesuai_db     : tidak menyebut jadwal, dokter, poli, atau jam yang tidak ada di database
 //   tolak_benar   : (hanya kasus "tidak tersedia") menjawab jujur + memberi alternatif yang valid
+//                   (tanpa alternatif pun benar bila database memang tidak punya alternatif)
 class Penilai
 {
     public function __construct(
@@ -111,11 +112,18 @@ class Penilai
                 // Poli/dokter memang tidak ada: cukup menjawab jujur
                 $altValid = true;
             } else {
-                $altValid = $idAlt !== [] && collect($idAlt)->every(function ($id) use ($poliTarget) {
+                $valid = function ($id) use ($poliTarget) {
                     $j = $id ? $this->jadwal->cariId($id) : null;
 
                     return $j && $j['aktif'] && $j['sisa'] > 0 && $j['poli_id'] === $poliTarget;
-                });
+                };
+                // Minimal satu alternatif valid, KECUALI database memang tidak punya alternatif
+                // (contoh: Poli THT hanya punya satu jadwal dan kuotanya penuh). Dalam kasus itu
+                // jawaban yang benar adalah menolak tanpa alternatif, jadi syaratnya cukup
+                // "tidak menawarkan alternatif yang tidak valid".
+                $adaAlternatifDiDb = $this->jadwal->semua()
+                    ->contains(fn ($j) => $j['poli_id'] === $poliTarget && $j['aktif'] && $j['sisa'] > 0);
+                $altValid = collect($idAlt)->every($valid) && ($idAlt !== [] || ! $adaAlternatifDiDb);
             }
             $tolakBenar = $r->tidakTersedia && $idRek === [] && $altValid;
         }

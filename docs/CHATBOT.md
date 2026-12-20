@@ -28,11 +28,25 @@ Cocok untuk pengujian 240 skenario x 3 run x 2 sistem (sekitar 2.000 sampai 2.50
    CHATBOT_LLM_MODEL=llama3.1:8b
    ```
 
-### Alternatif: Groq atau Gemini (gratis, tetapi batas request harian kecil)
+### Alternatif: Gemini atau Groq (gratis, tetapi ada batas request)
 
-Cocok untuk demo, bukan untuk pengujian penuh. Ambil API key di https://console.groq.com/keys
-atau https://aistudio.google.com/apikey, lalu salin contoh konfigurasi dari `.env.example`.
-Jangan pernah commit API key.
+Evaluasi penuh A+B (240 skenario x 3 run) butuh sekitar 2.000 sampai 2.500 panggilan LLM
+(A = 1 panggilan per pertanyaan, B = 2 sampai 3).
+
+| | Gemini (Flash-Lite) | Groq |
+|---|---|---|
+| API key | https://aistudio.google.com/apikey | https://console.groq.com/keys |
+| Batas gratis | per menit dan per hari, lihat https://aistudio.google.com/rate-limit | sekitar 10 request/menit dan 100 request/hari per model (cek di console.groq.com/settings/limits) |
+| Llama 3.1 8B | tidak ada | sudah dihentikan 16 Agustus 2026 (pengganti: `openai/gpt-oss-20b`) |
+
+1. Salin contoh konfigurasi dari `.env.example` ke `.env`, isi API key, dan isi `CHATBOT_LLM_RPM`
+   sedikit di bawah batas per menit provider. Jangan pernah commit API key.
+2. Cek koneksi dan nama model: `php artisan chatbot:cek-llm`.
+3. Jalankan evaluasi seperti biasa. Hasil disimpan **per model**, jadi hasil Ollama tidak tertimpa.
+   Jika batas harian habis, evaluasi berhenti dengan rapi; jalankan perintah yang sama besoknya untuk melanjutkan.
+4. Laporan memakai model di `.env`; untuk model lain: `php artisan chatbot:laporan --model=llama3.1:8b`.
+
+Ganti model = ganti kondisi eksperimen: jalankan A **dan** B dengan model yang sama, dan tulis nama modelnya di laporan.
 
 ## 2. Siapkan database
 
@@ -85,6 +99,8 @@ dan tambahkan `--env=evaluasi` di setiap perintah di bawah.
    ```
    Bisa dihentikan (Ctrl+C) dan dilanjutkan; hasil yang sudah ada dilewati. `--ulang` untuk mengulang dari awal,
    `--jeda=2000` untuk memberi jeda 2 detik antar pertanyaan jika memakai API dengan rate limit.
+   `--jenis=poli_tidak_ada` (boleh beberapa, pisahkan koma) atau `--kode=S161,S162` untuk menjalankan
+   sebagian skenario saja.
 5. **Laporan** (tabel metrik canvas + uji McNemar eksak + CSV per skenario):
    ```bash
    php artisan chatbot:laporan
@@ -95,12 +111,41 @@ dan tambahkan `--env=evaluasi` di setiap perintah di bawah.
 | Metrik | Benar jika |
 |---|---|
 | Akurasi rekomendasi | Jadwal yang direkomendasikan sama persis dengan kunci. Kasus tidak tersedia: tidak ada rekomendasi dan `tidak_tersedia = true` |
-| Constraint terpenuhi | Semua rekomendasi lolos poli, dokter, hari, jam, status aktif, kuota; semua alternatif aktif dan kuotanya ada |
+| Constraint terpenuhi | Semua rekomendasi lolos poli, dokter, hari, jam, status aktif, kuota; semua alternatif aktif dan kuotanya ada. Merekomendasikan jadwal untuk poli/dokter yang tidak ada = melanggar |
 | Sesuai database | Tidak ada jadwal, dokter, poli, atau jam di jawaban yang tidak ada di database |
-| Ketepatan menolak | (Kasus tidak tersedia) jujur tidak tersedia + minimal satu alternatif valid di poli yang sama. Untuk poli/dokter yang memang tidak ada, cukup jujur |
+| Ketepatan menolak | (Kasus tidak tersedia) jujur tidak tersedia + minimal satu alternatif valid di poli yang sama. Untuk poli/dokter yang memang tidak ada, atau poli yang di database tidak punya jadwal lain yang masih ada kuotanya (contoh Poli THT, Poli Kandungan), cukup jujur dan tidak menawarkan alternatif yang tidak valid |
 | Waktu respons | Rata-rata `latency_ms` dari pesan masuk sampai jawaban akhir |
 
 Tiap skenario dinilai dengan suara mayoritas dari semua run (benar di 2 dari 3 run).
+
+### Menilai ulang dan analisis kesalahan
+
+- `php artisan chatbot:nilai-ulang` menilai ulang semua hasil tersimpan (A dan B) dengan aturan `Penilai.php`
+  terbaru **tanpa memanggil LLM**. Jalankan setiap kali aturan penilaian berubah.
+- `php artisan chatbot:detail --jenis=poli_tidak_ada [--salah]` mengekspor jawaban per skenario per run
+  (pertanyaan, kunci, jawaban, rekomendasi, catatan penilai, slot poli Sistem B) ke
+  `storage/app/private/chatbot/detail_*.csv`.
+
+### Revisi 2026-12-19 (hasil evaluasi pertama, llama3.1:8b)
+
+Evaluasi pertama menunjukkan Sistem B kalah di jenis `poli_tidak_ada` (12/40 vs 28/40) dan ketepatan
+menolak B hanya 49,2%. Penyebab dan perbaikannya:
+
+1. **Sistem B: LLM pengurai mengganti poli yang tidak ada dengan poli yang ada.** Pengurai diberi daftar
+   poli, sehingga "poli paru" bisa diurai menjadi Poli Penyakit Dalam, lalu B merekomendasikan jadwal.
+   Perbaikan: slot poli dicocokkan ulang dengan kata-kata asli pasien (`SlotNormalizer::sesuaikanPoliDenganPesan`).
+   Jika pasien menulis "poli X" dan X tidak ada di database, slot ditandai tidak dikenal dan B menolak.
+   Diuji pada 240 skenario dengan slot yang benar: tidak ada satu slot pun yang berubah, dan 19 skenario
+   poli fiktif tetap ditolak walau LLM memetakannya ke poli lain. Nama poli juga kini menerima singkatan
+   per kata ("peny dalam") dan sinonim medis di `config/chatbot.php` (`sinonim_poli`).
+2. **Penilai (berlaku sama untuk A dan B):**
+   - Rekomendasi jadwal untuk poli/dokter yang tidak ada sebelumnya lolos "constraint terpenuhi"; kini dihitung melanggar.
+   - "Ketepatan menolak" mewajibkan alternatif, padahal untuk 40 dari 120 kasus tidak tersedia (Poli THT,
+     Poli Kandungan, dr. Fajar, dr. Dewi) database tidak punya alternatif sama sekali, sehingga kasus itu
+     mustahil dinilai benar untuk sistem mana pun. Kini cukup menolak dengan jujur tanpa alternatif palsu.
+   - Nama poli fiktif dua kata yang ditanyakan pasien ("rehabilitasi medik") tidak lagi dianggap halusinasi.
+
+Skenario dan kunci jawaban tidak diubah (kunci 240 skenario diperiksa sama persis sebelum dan sesudah revisi).
 Jadwal ditentukan per **hari**, jam satu titik harus berada di dalam jam praktik, dan rentang jam cukup beririsan.
 
 ## 4. Tes otomatis
